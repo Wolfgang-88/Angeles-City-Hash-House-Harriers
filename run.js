@@ -378,6 +378,14 @@ var RUNS = [
     "hare": "Yakity yak"
   },
   {
+    "hash": "Beach Hash",
+    "number": "482",
+    "date": "18/12/2026",
+    "location": "Time: 3PM Leave Premiere Hotel\nLocation: Premier Hotel",
+    "remarks": "Candy Run approximate 4 KM run. Note Friday this month.",
+    "hare": "Yakity Yak"
+  },
+  {
     "hash": "Full Moon Hash",
     "number": "157",
     "date": "22/05/2025",
