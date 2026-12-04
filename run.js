@@ -202,6 +202,14 @@ var RUNS = [
     "hare": "Deviant & Fugitive"
   },
   {
+    "hash": "Angeles Hash",
+    "number": "2495",
+    "date": "06/12/2026",
+    "location": "The run is in Porac (15.083919201603344, 120.52507761817033). Go to Porac town proper and make a right over the bridge. Continue past City Hall building for 1.5 KM. After you pass Lenvert Resort on your left hand side, make the next right onto a small dirt road (15.07903997111158, 120.52705172397084, turn will be marked, there is a speed limit sign by the turn). Continue down the dirt road for a little less than 1 km until you see my red pickup in the grassy field.",
+    "remarks": "The short is approx. 3.5 KM and the Medium is approx. 6 KM. The parking spot is a new location we have not used before. It is a nice grassy field (with plenty of cow patties). There is no shade so if it's a sunny day, bring a hat, sun glasses, umbrella etc. On Home Premiere.",
+    "hare": "Pink Vibrations, Flug Nuts & Floppy Dick"
+  },
+  {
     "hash": "Beach Hash",
     "number": "461",
     "date": "24/05/2025",
