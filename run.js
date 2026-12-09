@@ -210,6 +210,14 @@ var RUNS = [
     "hare": "Pink Vibrations, Flug Nuts & Floppy Dick"
   },
   {
+    "hash": "Angeles Hash",
+    "number": "2496",
+    "date": "13/12/2026",
+    "location": "Camachilli by the River. Directions: Across the Bridge to Nowhere, Right at the T-junction. Left onto the road at the Rock Crushing plant turn. Then 500 m right onto a small road. Follow the road for about 1.5 km. It will make a hard right with a small track going straight. Stay on the main road going right. After about 500m the road will make a hard left, but DO NOT go Left but go straight ahead down the small track all the way down to the river, then turn right and look for the cars on the grass clearing. GPS 15.24558, 120.52287 (15°14'44.1\"N 120°31'22.3\"E) (6GWF+64Q) https://maps.app.goo.gl/jpz4VJNPQ5Dn8D5b9. NOTE: Cars with very low ground clearance can park at the old circle location just up from the river, then walk the 200 m to the new site. The last few turnoffs should be marked with White Powder and/or Paper. The journey time from the Premiere Hotel to the Run site is approximately 35 minutes. The On Home is at the Premiere Hotel. Jeepney(s) leave the Premiere Hotel at 2.00 pm sharp. Please arrive at least 15 minutes before if you wish to avail of this service.",
+    "remarks": "The main short trail is approximately 3 km long, and there is a medium trail extension to approximately 5 km. Wet Feet, unless you are a gazelle. If these Trails are too long, ask the Hares about shorter alternatives.",
+    "hare": "Facilitator & Wingnut"
+  },
+  {
     "hash": "Beach Hash",
     "number": "461",
     "date": "24/05/2025",
