@@ -18,7 +18,8 @@ var upcomingHares = [
   {
     "date": "13/12/2026",
     "hares": [
-      "Facilitator"
+      "Facilitator",
+      "Wingnut"
     ]
   },
   {
