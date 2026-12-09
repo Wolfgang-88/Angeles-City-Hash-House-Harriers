@@ -562,6 +562,14 @@ var RUNS = [
     "hare": "Facilitator"
   },
   {
+    "hash": "Full Moon Hash",
+    "number": "178",
+    "date": "23/12/2026",
+    "location": "VALDEZ. The next Full Moon Hash Run will be held on Wednesday, the 23rd of December, 2026. The run will start and conclude at the Valdez Luxury Sari-Sari Store, 226 Valdes Street. GPS: 15.16471, 120.58020. Registration is from 6 pm, with the run starting at 6.30 pm. The On Home will be at the Valdez Store. PLEASE NOTE that this months run is on the Wednesday instead of the usual Thursday as Valdez will be closed for their Danish Xmas Lunch.",
+    "remarks": "We will do an approximately 4 km run/walk starting and finishing at the Valdez Store, with the usual free drinks and conversation afterwards. It is advisable, but not essential, to bring a flashlight. The Run Fee is 300P for Men and 200P for Women. The usual Hash Free Drinks are included after the run has been completed and will last until the funds run out. Valdez Store also offers affordable meals and snacks, which will be available at the Patron's expense.",
+    "hare": "Facilitator."
+  },
+  {
     "hash": "Ladies Bushranger Hash",
     "number": "143",
     "date": "13/05/2023",
