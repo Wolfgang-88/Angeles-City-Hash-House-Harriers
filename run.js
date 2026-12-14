@@ -728,5 +728,14 @@ var RUNS = [
     "location": "You will find out when you get there.\n\nHello Ladies.\nLadiesbush Ranger Run # 63 will be on October 17, 2026. Saturday. Jeepney leaves Premiere Hotel at 12:30pm sharp. Please be on time.",
     "remarks": "Trail distance: 6 km. Challenging trail for all. Please bring enough water with you.\n\nSee you all Ladies.",
     "hare": "Mouse, Mountain Goat & Wicked Witch"
+  },
+  {
+    "hash": "Ladies Bushranger Hash",
+    "number": "65",
+    "date": "19/12/2026",
+    "location": "Sign up in Premiere Hotel from 14:30. Leave at 15:00",
+    "remarks": "Run fee: 300 peso. Ladies only",
+    "hare": "Secret Live Hare",
+    "image": "Bilder/Runs/Ladies-65-20261214-090728.jpg"
   }
 ];
