@@ -221,7 +221,7 @@ var RUNS = [
     "hash": "Angeles Hash",
     "number": "2497",
     "date": "20/12/2026",
-    "location": "2pm jeepneys leave Premiere.\n\nLocation: Barangay Diaz, Porac. Look for Barangay Diaz basketball court on maps, or drive out of Porac, pass under SCTEX bridge and turn left. Go past Barangay Diaz basketball court and resettlement village. Parking in clearing on right side almost at the end of the road.",
+    "location": "2pm jeepneys leave Premiere.\n\nBarangay Diaz, Porac. Look for Barangay Diaz basketball court on maps, or drive out of Porac, pass under SCTEX bridge and turn left. Go past Barangay Diaz basketball court and resettlement village. Parking in clearing on right side almost at the end of the road.",
     "remarks": "Long about 6 km, 2 hills. Medium about 5 km, 1 hill. Short with no hills; go 2 km out and turn back. No wet feet if you're careful.",
     "hare": "Nancy Boy"
   },
