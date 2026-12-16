@@ -38,13 +38,16 @@ var upcomingHares = [
   {
     "date": "03/01/2027",
     "hares": [
-      "No Hares Registered for this week, so we need are in need of Volunteers."
+      "Soggy Butt",
+      "Bum Steer"
     ]
   },
   {
     "date": "10/01/2027",
     "hares": [
-      "No Hares Registered for this week, so we need are in need of Volunteers."
+      "Shewee",
+      "Not Yet",
+      "Abandoned Sole"
     ]
   },
   {
@@ -57,7 +60,7 @@ var upcomingHares = [
   {
     "date": "24/01/2027",
     "hares": [
-      "No Hares Registered for this week, so we need are in need of Volunteers."
+      "Jake the Peg"
     ]
   },
   {
