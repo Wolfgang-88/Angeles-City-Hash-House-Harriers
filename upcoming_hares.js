@@ -99,5 +99,11 @@ var upcomingHares = [
     "hares": [
       "test"
     ]
+  },
+  {
+    "date": "20/06/2027",
+    "hares": [
+      "test"
+    ]
   }
 ];
