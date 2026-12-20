@@ -19,13 +19,5 @@ const upcomingEvents = [
     "Event_Headline": "Special Viking Run ⚔",
     "Event_Date": "2027-01-17",
     "Event_Description": "# ⚔️ Special Viking Run ⚔️\n\n### Sponsored by **Chairf\\*cker** & **Careless Whisper**\n\n---\n\n## 👕 Run Shirts\n\nOur generous sponsors are providing shirts for everyone who **registers with hash cash** before the shirt order goes to the manufacturer in **mid-December**.\n---\n## 💰 Run Price\n\nChairf\\*cker has asked that we add **₱100** to the run fee for anyone who wants a shirt. That extra ₱100 goes straight to the hash as a **fundraiser**.\n\nRun only       -- ₱400 \nRun + shirt   -- ₱500\n---\n## 🎨 Shirt Design\n\nA draft of the shirt design is attached. We're still making a few tweaks, so the final version may differ slightly. The shirts will be made from the **lightweight material** that's now standard for our shirts.\n\n---\n\n## ✅ Register Now!\n\nPlease support **Chairf\\*cker** and **Careless Whisper** in this generous offer and **register now with hash cash**. Don't miss the mid-December cutoff!\n\n**On-On!** 🍺\n---\n![Photo](Bilder/Event/270117_Viking_Run.jpg)\n\n"
-  },
-  {
-    "Event_Headline": "Test 001",
-    "Event_Date": "2027-02-20",
-    "Event_Description": "Testing",
-    "Event_Images": [
-      "Bilder/Event/20270220_Test_001-20261220-155321.jpg"
-    ]
   }
 ];
