@@ -7,6 +7,7 @@
 //   on github-setup.html; if MODERATOR_PASSWORD is set in pw.js it unlocks
 //   automatically) – but without "Set up GitHub" / "Set up db"
 // - Only upcoming runs can be added, changed or deleted – past runs are locked
+// - Hasher list (Webmaster only): a new ACH3_Webpage.js is uploaded to GitHub with the same access code.
 // - Events (Webmaster / Moderator): saved to Upcoming_Events.js on GitHub with the same access code.
 //   An event with the same date as an existing one is loaded and can be edited or deleted.
 (function () {
@@ -1472,6 +1473,112 @@
   $('evDel').addEventListener('click', function () { evDelete().catch(function (x) { popup('Error', msgOf(x), OK); }); });
   $('evNew').addEventListener('click', function () { evReset(); $('evHeadline').focus(); });
 
+  // ---------- Hasher list (ACH3_Webpage.js) – Webmaster only ----------
+  // Created by ACH3 Data, shown on hashers.html. The webmaster chooses the new file, it is checked
+  // and saved on GitHub with the same access code as run.js.
+  var HU_FILE = 'ACH3_Webpage.js';
+  var hu = { text: null, name: '', count: 0, saving: false };
+  function huStatus(text, dirty) { var el = $('huStatus'); el.textContent = text; el.classList.toggle('dirty', !!dirty); }
+  function huShowLoaded(text) { var el = $('huLoaded'); el.textContent = text; el.hidden = !text; }
+  function huHeader(text) { // first comment line, e.g. "ACH3_Webpage.js – created by ACH3 Data Ver. 1.0.100  on 2026-12-04 18:00"
+    var m = /^\s*\/\/\s*(.+)/.exec(text || '');
+    return m ? m[1].trim() : '';
+  }
+  // Checks that the text defines  var hashers = [ {name, lastRun, runs}, ... ];  -> number of hashers or throws
+  function huCheck(text) {
+    var list;
+    try { list = new Function(text + '\n;return typeof hashers !== "undefined" ? hashers : null;')(); }
+    catch (x) { throw new Error('The file is not a valid JavaScript file (' + x.message + ').'); }
+    if (!Array.isArray(list)) throw new Error('The file does not contain the list \"var hashers = [ … ];\" – it is not an ACH3_Webpage.js file.');
+    if (!list.length) throw new Error('The hasher list in this file is empty.');
+    var bad = list.filter(function (h) { return !h || typeof h !== 'object' || typeof h.name !== 'string' || !h.name.trim() || isNaN(+h.runs) || isNaN(+h.lastRun); });
+    if (bad.length) throw new Error(bad.length + ' of ' + list.length + ' entries are incomplete (each hasher needs name, lastRun and runs).');
+    return list.length;
+  }
+  function huReset() {
+    hu.text = null; hu.name = ''; hu.count = 0;
+    $('huFile').value = ''; $('huName').textContent = 'No file chosen';
+    huShowLoaded(''); $('huSave').disabled = true;
+  }
+  // Unlocks GitHub without asking: first with the password of the logged-in webmaster (works if it is the
+  // same as the GitHub password); only if that does not fit, the normal password dialog appears.
+  async function huUnlock() {
+    if (GITHUB.unlocked()) return true;
+    if (await autoUnlock()) return true;
+    if (me && me.password) { try { await GITHUB.unlock(me.password, ghRole); return true; } catch (x) {} }
+    return ensureUnlocked();
+  }
+  async function huQuietUnlock() { // like huUnlock, but never shows a dialog
+    if (await autoUnlock()) return true;
+    if (me && me.password) { try { await GITHUB.unlock(me.password, ghRole); return true; } catch (x) {} }
+    return false;
+  }
+  async function huCurrent() { // header of the file now on GitHub / the website
+    var text = null;
+    try { if (useGitHub() && (GITHUB.unlocked() || await huQuietUnlock())) text = (await GITHUB.read(HU_FILE)).text; } catch (e) {}
+    if (text === null) {
+      try {
+        var r = await fetch('https://raw.githubusercontent.com/' + GH_REPO + '/' + GH_BRANCH + '/' + HU_FILE + '?t=' + Date.now(), { cache: 'no-store' });
+        if (r.ok) text = await r.text();
+      } catch (e) {}
+    }
+    if (text === null) { huStatus('The current file could not be loaded (you can still upload a new one).', true); return; }
+    var head = huHeader(text);
+    huStatus('Current file on GitHub: ' + (head || HU_FILE) + '.');
+  }
+  $('huFile').addEventListener('change', async function () {
+    var f = this.files && this.files[0];
+    $('huErr').textContent = '';
+    if (!f) { huReset(); return; }
+    $('huName').textContent = f.name;
+    try {
+      var text = (await f.text()).replace(/^\uFEFF/, '');
+      hu.count = huCheck(text);
+      hu.text = text; hu.name = f.name;
+      var head = huHeader(text);
+      huShowLoaded('✓ File is valid: ' + hu.count + ' hashers' + (head ? ' – ' + head : '') + '. Click \"Upload to GitHub\" to publish it.');
+      $('huSave').disabled = false;
+    } catch (x) {
+      hu.text = null; hu.count = 0;
+      huShowLoaded(''); $('huSave').disabled = true;
+      $('huErr').textContent = msgOf(x);
+    }
+  });
+  async function huSave() {
+    var e = $('huErr'); e.textContent = '';
+    if (hu.saving || hu.text === null) return;
+    if (!useGitHub()) { await popup('GitHub not set up', 'GitHub is not set up, so the file cannot be uploaded.\nPlease set it up on \"Set up GitHub\" first.', OK); return; }
+    var btn = $('huSave'); hu.saving = true; btn.disabled = true; btn.textContent = 'Uploading …';
+    huStatus('Uploading the hasher list …', true);
+    try {
+      if (!(await huUnlock())) { huStatus('Not uploaded.', true); return; }
+      var sha = null;
+      try { sha = (await GITHUB.read(HU_FILE)).sha; } catch (x) { if (x.status !== 404) throw x; }
+      try {
+        await GITHUB.write(HU_FILE, hu.text, sha, 'Hasher list updated: ' + (huHeader(hu.text) || hu.name) + (who ? ' (' + who + ')' : ''));
+      } catch (x) {
+        if (!x.conflict) throw x;
+        // changed in the meantime: take the new version number and try once more
+        sha = (await GITHUB.read(HU_FILE)).sha;
+        await GITHUB.write(HU_FILE, hu.text, sha, 'Hasher list updated: ' + (huHeader(hu.text) || hu.name) + (who ? ' (' + who + ')' : ''));
+      }
+      var t = new Date(), n = hu.count;
+      huReset();
+      huStatus('✓ Uploaded to GitHub at ' + ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2) +
+        ' (' + n + ' hashers) – visible on hashers.html in about 1–2 minutes.');
+      await popup('Uploaded', 'The hasher list (' + n + ' hashers) has been saved on GitHub.\nIt will be visible on hashers.html in about 1–2 minutes.', OK);
+    } catch (x) {
+      e.textContent = 'Upload failed: ' + msgOf(x);
+      huStatus('Not uploaded – see the error below.', true);
+      await popup('Upload failed', 'The hasher list could not be uploaded:\n' + msgOf(x), OK);
+    } finally {
+      hu.saving = false; btn.textContent = 'Upload to GitHub'; btn.disabled = hu.text === null;
+    }
+  }
+  $('huSave').addEventListener('click', function () { huSave().catch(function (x) { popup('Error', msgOf(x), OK); }); });
+  $('huForm').addEventListener('submit', function (e) { e.preventDefault(); });
+  window.addEventListener('beforeunload', function (e) { if (hu.text !== null) { e.preventDefault(); e.returnValue = ''; } });
+
   if (canPublish) {
     if (useGitHub()) $('picBox').hidden = false; // pictures need the GitHub access
     $('hareEditor').hidden = false;
@@ -1479,13 +1586,14 @@
     $('eventEditor').hidden = false;
     if (useGitHub()) $('evPicBox').hidden = false; // pictures need the GitHub access
     evLoad();
+    if (isWebmaster) { $('hasherUpload').hidden = false; huCurrent(); } // hasher list: webmaster only
     $('webmaster').hidden = false;
     $('wmTitle').textContent = roleName;
     if (isModerator) document.querySelectorAll('#webmaster .wm-only').forEach(function (el) { el.hidden = true; });
     var ghEl = $('ghStatus');
     if (ghEl) {
       ghEl.textContent = useGitHub()
-        ? '✓ GitHub is set up – Save publishes run.js, the hare list and the events directly (' +
+        ? '✓ GitHub is set up – Save publishes run.js, the hare list, the events and the hasher list directly (' +
           (autoPw ? 'unlocked automatically' : roleName + ' password once per session') + ').'
         : isModerator
           ? 'Moderator access to GitHub has not been set up yet – please contact the webmaster.'

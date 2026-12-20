@@ -24,6 +24,13 @@
 .event-editor .ev-table td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
 .event-editor .ev-edit{font:inherit;font-weight:600;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:2px 12px;cursor:pointer}
 .event-editor .ev-edit:hover{border-color:var(--accent)}
+/* Hasher list upload (between Event and Webmaster) */
+.hasher-upload .hu-form{margin-top:16px}
+.hasher-upload #huStatus{margin-bottom:10px}
+.hasher-upload #huStatus.dirty{color:#8a2a1a;font-weight:600}
+.hasher-upload .hu-hint{margin:6px 0 0;font-size:.85rem;color:var(--muted)}
+.hasher-upload .hu-file{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hasher-upload #huName{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -124,6 +131,23 @@
       <button class="btn ghost danger-ghost" type="button" id="evDel" hidden>Delete event</button>
       <button class="btn ghost" type="button" id="evNew">New event</button>
       <button class="btn" type="button" id="evSave">Save event</button>
+    </div>
+  </form>
+</section>
+<section class="panel hasher-upload" id="hasherUpload" hidden>
+  <h3>Hasher list (ACH3_Webpage.js)</h3>
+  <p id="huStatus" role="status">Loading…</p>
+  <form class="form hu-form" id="huForm" novalidate autocomplete="off">
+    <div class="hu-file">
+      <label class="btn ghost" for="huFile" id="huChoose">Choose file</label>
+      <input type="file" id="huFile" accept=".js,text/javascript,application/javascript" class="visually-hidden">
+      <span id="huName">No file chosen</span>
+    </div>
+    <p class="loaded" id="huLoaded" role="status" hidden></p>
+    <p class="hu-hint">Upload the file created by ACH3 Data. Whatever its file name, it is saved on GitHub as <code>ACH3_Webpage.js</code> and replaces the current list shown on hashers.html.</p>
+    <p class="err" id="huErr" role="alert"></p>
+    <div class="actions">
+      <button class="btn" type="button" id="huSave" disabled>Upload to GitHub</button>
     </div>
   </form>
 </section>
