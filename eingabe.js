@@ -990,7 +990,8 @@
     hlRender(); hlSetDirty(true);
   }
 
-  function hlAdd() {
+  function hlAdd(fromSave) {
+    if (fromSave !== true) fromSave = false; // the click handler passes an event object
     var e = $('hlErr'); e.textContent = '';
     var name = $('hlName').value.trim(), date = $('hlDate').value.trim();
     if (!name) { e.textContent = 'Please enter the hare name.'; $('hlName').focus(); return false; }
@@ -1001,6 +1002,7 @@
     if (Math.floor(hlKey(date) / 10000) > new Date().getFullYear() + MAX_YEARS_AHEAD) { e.textContent = date + ' is too far in the future – please check the year.'; $('hlDate').focus(); return false; }
     var entry = hl.list.filter(function (x) { return x.date === date; })[0];
     if (entry && entry.hares.some(function (h) { return h.toLowerCase() === name.toLowerCase(); })) {
+      if (fromSave) { $('hlName').value = ''; return true; } // already in the list: nothing to add, saving may continue
       e.textContent = name + ' is already listed for ' + date + '.'; return false;
     }
     if (entry) entry.hares.push(name); else hl.list.push({ date: date, hares: [name] });
@@ -1049,13 +1051,16 @@
     var e = $('hlErr'); e.textContent = '';
     if (hlSaving) return;
     if (!hl.loaded) { await popup('Not loaded', 'The hare list could not be loaded, so it cannot be saved.\nPlease reload the page.', OK); return; }
-    // Name/date typed but "Add hare" not clicked: add them first
-    if ($('hlName').value.trim() || $('hlDate').value.trim()) {
-      if (!hlAdd()) return; // error is shown below the fields
-    }
-    if (!hl.dirty) {
-      await popup('Nothing to save', 'The hare list has not been changed.\nEnter a hare name and date and click "Add hare", or delete a hare with ×, then click "Save hare list".', OK);
-      return;
+    // Saving always works. Only if BOTH name and date are typed (but "Add hare" not clicked) they are added first.
+    // If only the name or only the date is filled in, that incomplete input is ignored and the list is saved anyway.
+    var skipped = '';
+    var typedName = $('hlName').value.trim(), typedDate = $('hlDate').value.trim();
+    if (typedName && typedDate) {
+      if (!hlAdd(true)) return; // real input error (e.g. invalid or past date) is shown below the fields
+    } else if (typedName) {
+      skipped = ' (The hare name "' + typedName + '" was not added because no date was entered.)';
+    } else if (typedDate) {
+      skipped = ' (The date ' + typedDate + ' was not added because no hare name was entered.)';
     }
     var text = hlText(hl.list);
     var btn = $('hlSave'); hlSaving = true; btn.disabled = true; btn.textContent = 'Saving …';
@@ -1083,8 +1088,8 @@
       hlSetDirty(false);
       var t = new Date();
       hlStatus('✓ Saved on GitHub at ' + ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2) +
-        ' – visible on the ACH3 page in about 1–2 minutes.');
-      await popup('Saved', 'The hare list has been saved on GitHub.\nIt will be visible on the ACH3 page (angeles.html) in about 1–2 minutes.', OK);
+        ' – visible on the ACH3 page in about 1–2 minutes.' + skipped);
+      await popup('Saved', 'The hare list has been saved on GitHub.\nIt will be visible on the ACH3 page (angeles.html) in about 1–2 minutes.' + (skipped ? '\n\n' + skipped.trim().replace(/^\(|\)$/g, '') : ''), OK);
     } catch (x) {
       e.textContent = 'Saving failed: ' + msgOf(x);
       hlStatus('Not saved – see the error below.', true);
