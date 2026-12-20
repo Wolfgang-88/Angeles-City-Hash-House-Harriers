@@ -95,12 +95,6 @@ var upcomingHares = [
     ]
   },
   {
-    "date": "20/04/2027",
-    "hares": [
-      "test"
-    ]
-  },
-  {
     "date": "20/05/2027",
     "hares": [
       "test"
