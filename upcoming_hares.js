@@ -93,5 +93,17 @@ var upcomingHares = [
     "hares": [
       "No Hares Registered for this week, so we need are in need of Volunteers."
     ]
+  },
+  {
+    "date": "20/04/2027",
+    "hares": [
+      "test"
+    ]
+  },
+  {
+    "date": "20/05/2027",
+    "hares": [
+      "test"
+    ]
   }
 ];
