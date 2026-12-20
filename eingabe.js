@@ -7,6 +7,8 @@
 //   on github-setup.html; if MODERATOR_PASSWORD is set in pw.js it unlocks
 //   automatically) – but without "Set up GitHub" / "Set up db"
 // - Only upcoming runs can be added, changed or deleted – past runs are locked
+// - Events (Webmaster / Moderator): saved to Upcoming_Events.js on GitHub with the same access code.
+//   An event with the same date as an existing one is loaded and can be edited or deleted.
 (function () {
   var form = document.getElementById('runForm');
   var err = document.getElementById('err');
@@ -1111,17 +1113,379 @@
   });
   window.addEventListener('beforeunload', function (e) { if (hl.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
+
+  // ---------- Events (Upcoming_Events.js) – Webmaster / Moderator ----------
+  // Shown on index.html (list) and events.html (details). Saved on GitHub with the same access as run.js.
+  // The date is the key: an event with the same date is loaded and can be edited or deleted.
+  var EV_FILE = 'Upcoming_Events.js';
+  var ev = { list: [], loaded: false, loadedDate: null, loadedVals: null };
+  var evSaving = false;
+  // Picture: made smaller in the browser (shrink), uploaded as its own file to Bilder/Event/ on GitHub;
+  // Upcoming_Events.js stores its path in \"Event_Images\" (events.html shows these below the description).
+  var EV_PIC_DIR = 'Bilder/Event/';
+  var evPic = { existing: null, blob: null, url: null, remove: false };
+  var EV_PIC_NOTE = 'One picture per event. It is made smaller automatically and shown below the description on events.html.';
+  function evImages(e) { return Array.isArray(e && e.Event_Images) ? e.Event_Images.filter(Boolean) : []; }
+  function evPicShow() {
+    var img = $('evPicPreview'), has = false;
+    img.style.maxWidth = '220px'; img.style.maxHeight = '180px'; img.style.width = 'auto'; img.style.height = 'auto';
+    img.style.borderRadius = '10px';
+    img.onerror = null;
+    if (evPic.blob) { img.src = evPic.url; has = true; }
+    else if (evPic.existing && !evPic.remove) {
+      has = true;
+      img.onerror = function () { // not on this website yet (GitHub Pages is still updating): show it from GitHub
+        img.onerror = function () { img.hidden = true; };
+        img.src = 'https://raw.githubusercontent.com/' + GH_REPO + '/' + GH_BRANCH + '/' + evPic.existing.split('/').map(encodeURIComponent).join('/');
+      };
+      img.src = evPic.existing;
+    }
+    img.hidden = !has;
+    $('evPicRemove').hidden = !has;
+    $('evPicChoose').textContent = has ? 'Replace picture' : 'Choose picture';
+  }
+  function evPicClearNew() {
+    if (evPic.url) URL.revokeObjectURL(evPic.url);
+    evPic.blob = null; evPic.url = null; $('evPicFile').value = '';
+  }
+  function evPicSet(path) { evPicClearNew(); evPic.existing = path || null; evPic.remove = false; $('evPicNote').textContent = EV_PIC_NOTE; evPicShow(); }
+  function evPicPath(iso, headline) {
+    var n = new Date();
+    var stamp = n.getFullYear() + pad2(n.getMonth() + 1) + pad2(n.getDate()) + '-' + pad2(n.getHours()) + pad2(n.getMinutes()) + pad2(n.getSeconds());
+    var slug = String(headline || '').normalize('NFKD').replace(/[^\w\s-]/g, '').trim().split(/\s+/).slice(0, 4).join('_') || 'event';
+    return EV_PIC_DIR + iso.replace(/-/g, '') + '_' + slug + '-' + stamp + '.jpg';
+  }
+  $('evPicFile').addEventListener('change', async function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var note = $('evPicNote');
+    note.textContent = 'Preparing the picture …';
+    try {
+      var b = await shrink(f);
+      evPicClearNew();
+      evPic.blob = b; evPic.url = URL.createObjectURL(b); evPic.remove = false;
+      note.textContent = 'New picture (' + Math.round(b.size / 1024) + ' KB) – it is uploaded when you click Save event.';
+    } catch (e) {
+      this.value = '';
+      note.textContent = 'This picture could not be read. Please use a JPG or PNG photo.';
+    }
+    evPicShow();
+  });
+  $('evPicRemove').addEventListener('click', function () {
+    var hadNew = !!evPic.blob;
+    evPicClearNew();
+    if (!hadNew && evPic.existing) evPic.remove = true;
+    $('evPicNote').textContent = evPic.remove ? 'The picture will be removed when you click Save event.' : EV_PIC_NOTE;
+    evPicShow();
+  });
+  // Deletes event pictures that no event uses any more (after Upcoming_Events.js was saved)
+  async function evCleanupImages(before, after) {
+    if (!before || typeof GITHUB === 'undefined') return;
+    var used = {}, descs = after.map(function (e) { return String(e.Event_Description || ''); }).join('\n');
+    after.forEach(function (e) { evImages(e).forEach(function (p) { used[p] = 1; }); });
+    var gone = {};
+    before.forEach(function (e) {
+      evImages(e).forEach(function (p) { if (!used[p] && descs.indexOf(p) < 0 && p.indexOf(EV_PIC_DIR) === 0) gone[p] = 1; });
+    });
+    for (var p in gone) {
+      try { await GITHUB.remove(p, 'Picture removed: ' + p + (who ? ' (' + who + ')' : '')); } catch (e) { console.warn('Picture not deleted:', p, e); }
+    }
+  }
+
+  function evIso(s) { return s.slice(6) + '-' + s.slice(3, 5) + '-' + s.slice(0, 2); }     // 17/01/2027 -> 2027-01-17
+  function evShow(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+  function evTodayIso() { var k = todayKey(); return String(k).slice(0, 4) + '-' + String(k).slice(4, 6) + '-' + String(k).slice(6); }
+  function evDateError(s) {
+    return dateError(s).replace('Only upcoming runs can be added or edited.', 'Only upcoming events can be added or edited.');
+  }
+  function evParse(text) {
+    try {
+      var r = new Function(text + '\n;return typeof upcomingEvents !== "undefined" ? upcomingEvents : [];')();
+      if (!Array.isArray(r)) return null;
+      return r.filter(function (e) { return e && typeof e === 'object'; });
+    } catch (e) { return null; }
+  }
+  function evSort(list) {
+    return list.map(function (e, i) { return { e: e, i: i }; }).sort(function (a, b) {
+      var x = String(a.e.Event_Date || '9999'), y = String(b.e.Event_Date || '9999');
+      return x < y ? -1 : x > y ? 1 : a.i - b.i;
+    }).map(function (o) { return o.e; });
+  }
+  function evText(list) {
+    return '// Upcoming_Events.js - generated by Upcoming_Events.py\n' +
+           'const upcomingEvents = ' + JSON.stringify(evSort(list), null, 2) + ';\n';
+  }
+  function evStatus(text, dirty) { var el = $('evStatus'); el.textContent = text; el.classList.toggle('dirty', !!dirty); }
+  function evFind(list, iso) { return list.filter(function (e) { return e.Event_Date === iso; })[0] || null; }
+  function evShowLoaded(text) { var el = $('evLoaded'); el.textContent = text; el.hidden = !text; }
+
+  function evRender() {
+    var box = $('evList');
+    box.innerHTML = '';
+    var today = evTodayIso();
+    var list = evSort(ev.list).filter(function (e) { return e.Event_Headline && (!e.Event_Date || e.Event_Date >= today); });
+    if (!list.length) { var p = document.createElement('p'); p.textContent = 'No upcoming events yet.'; box.appendChild(p); return; }
+    var table = document.createElement('table');
+    table.className = 'runs-table ev-table';
+    table.innerHTML = '<thead><tr><th>Date</th><th>Event</th><th></th></tr></thead><tbody></tbody>';
+    var tb = table.querySelector('tbody');
+    list.forEach(function (e) {
+      var tr = document.createElement('tr');
+      var td1 = document.createElement('td'); td1.textContent = evShow(e.Event_Date) || 'TBA';
+      var td2 = document.createElement('td'); td2.textContent = e.Event_Headline;
+      var td3 = document.createElement('td');
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'ev-edit'; b.textContent = 'Edit';
+      b.setAttribute('aria-label', 'Edit ' + e.Event_Headline);
+      b.addEventListener('click', function () {
+        if (e.Event_Date) { evFill(e); $('evForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('evHeadline').focus(); }
+        else popup('No date', 'This event has no date, so it cannot be edited here.', OK);
+      });
+      td3.appendChild(b);
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tb.appendChild(tr);
+    });
+    box.appendChild(table);
+  }
+
+  function evClearLoaded() { ev.loadedDate = null; ev.loadedVals = null; evShowLoaded(''); $('evDel').hidden = true; }
+  function evUnchanged() {
+    return !!ev.loadedVals && $('evHeadline').value === ev.loadedVals.h && $('evText').value === ev.loadedVals.t && !evPic.blob && !evPic.remove;
+  }
+  function evReset() {
+    $('evHeadline').value = ''; $('evDate').value = ''; $('evText').value = '';
+    $('evErr').textContent = ''; $('evDate').removeAttribute('aria-invalid');
+    evClearLoaded(); evPicSet(null);
+  }
+  // Puts an existing event into the form
+  function evFill(e) {
+    $('evHeadline').value = e.Event_Headline || '';
+    $('evDate').value = evShow(e.Event_Date);
+    $('evText').value = e.Event_Description || '';
+    $('evErr').textContent = '';
+    evPicSet(evImages(e)[0]);
+    ev.loadedDate = e.Event_Date;
+    ev.loadedVals = { h: $('evHeadline').value, t: $('evText').value };
+    evShowLoaded('Existing event on ' + evShow(e.Event_Date) + ' loaded – change it and click \"Save event\", or delete it.');
+    $('evDel').hidden = false;
+  }
+  // Date typed: an event with the same date is loaded so it can be edited
+  function evLookup() {
+    var v = $('evDate').value.trim();
+    var valid = /^\d{2}\/\d{2}\/\d{4}$/.test(v) && !evDateError(v);
+    var iso = valid ? evIso(v) : null;
+    if (iso && ev.loadedDate === iso) return;                       // already loaded
+    if (ev.loadedDate && evUnchanged()) { $('evHeadline').value = ''; $('evText').value = ''; evPicSet(null); }  // other date: drop the loaded text
+    evClearLoaded();
+    if (!iso) return;
+    var e = evFind(ev.list, iso);
+    if (!e) return;
+    if (!$('evHeadline').value.trim() && !$('evText').value.trim() && !evPic.blob) evFill(e);
+    else evShowLoaded('An event already exists on ' + v + ' (\"' + (e.Event_Headline || '') + '\"). Saving will replace it.');
+  }
+  $('evDate').addEventListener('input', function (e) {
+    if (!(e.inputType && e.inputType.indexOf('delete') === 0)) {
+      var v = this.value.replace(/[^\d]/g, '').slice(0, 8);
+      if (v.length > 4) v = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4);
+      else if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2);
+      this.value = v;
+    }
+    evLookup();
+  });
+  $('evDate').addEventListener('blur', function () {
+    var v = this.value.trim(), msg = v ? evDateError(v) : '';
+    this.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if (msg) $('evErr').textContent = msg;
+    else if (/date|DD\/MM\/YYYY/.test($('evErr').textContent)) $('evErr').textContent = '';
+  });
+  $('evForm').addEventListener('submit', function (e) { e.preventDefault(); });
+  $('evForm').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });
+
+  // Current Upcoming_Events.js: GitHub (with access code) -> public GitHub -> the copy on this website
+  async function evLoad() {
+    evStatus('Loading the events …');
+    var text = null, src = 'GitHub';
+    try {
+      if (useGitHub() && (GITHUB.unlocked() || await autoUnlock())) { text = (await GITHUB.read(EV_FILE)).text; }
+    } catch (e) { if (e.status === 404) text = ''; }
+    if (text === null) {
+      try {
+        var ra = await fetch('https://api.github.com/repos/' + GH_REPO + '/contents/' + EV_FILE + '?ref=' + GH_BRANCH + '&t=' + Date.now(), { cache: 'no-store' });
+        if (ra.ok) { var j = await ra.json(); if (j && typeof j.content === 'string') text = b64utf8(j.content); }
+        else if (ra.status === 404) text = '';
+      } catch (e) {}
+    }
+    if (text === null) {
+      try {
+        var r = await fetch('https://raw.githubusercontent.com/' + GH_REPO + '/' + GH_BRANCH + '/' + EV_FILE + '?t=' + Date.now(), { cache: 'no-store' });
+        if (r.ok) text = await r.text();
+      } catch (e) {}
+    }
+    if (text === null) {
+      try {
+        var r2 = await fetch(EV_FILE + '?t=' + Date.now(), { cache: 'no-store' });
+        if (r2.ok) { text = await r2.text(); src = 'this website'; }
+      } catch (e) {}
+    }
+    var list = text === '' ? [] : text === null ? null : evParse(text);
+    if (!list) { ev.loaded = false; evStatus('The events could not be loaded. Please reload the page.', true); return; }
+    ev.list = list; ev.loaded = true;
+    evRender(); evLookup();
+    evStatus(src === 'GitHub' ? 'Upcoming events. Click \"Edit\" or enter the date of an existing event to change it.'
+      : 'Loaded from ' + src + ' (GitHub could not be reached).', src !== 'GitHub');
+  }
+
+  // Reads Upcoming_Events.js fresh from GitHub, applies the change and saves it as a new commit.
+  // If the file was changed in the meantime, it is read again and the change is applied once more.
+  // apply(list) returns false to stop (nothing is saved).
+  async function evCommit(apply, message) {
+    var file = null;
+    for (var attempt = 0; attempt < 3; attempt++) {
+      if (!file) {
+        try { file = await GITHUB.read(EV_FILE); }
+        catch (x) { if (x.status !== 404) throw x; file = { text: '', sha: null }; }
+      }
+      var list = file.text.trim() ? evParse(file.text) : [];
+      var before = file.text.trim() ? evParse(file.text) : [];
+      if (!list) throw new Error(EV_FILE + ' on GitHub could not be read. Please check the file.');
+      if (apply(list) === false) return null;
+      try {
+        await GITHUB.write(EV_FILE, evText(list), file.sha, typeof message === 'function' ? message() : message);
+      } catch (x) {
+        if (!x.conflict) throw x;
+        file = null; continue;
+      }
+      return { list: list, before: before };
+    }
+    throw new Error(EV_FILE + ' keeps changing on GitHub. Please try again in a moment.');
+  }
+
+  async function evSave() {
+    var e = $('evErr'); e.textContent = '';
+    if (evSaving) return;
+    if (!ev.loaded) { await popup('Not loaded', 'The events could not be loaded, so they cannot be saved.\nPlease reload the page.', OK); return; }
+    var headline = $('evHeadline').value.trim(), date = $('evDate').value.trim();
+    var desc = $('evText').value.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
+    if (!headline) { e.textContent = 'Please enter the headline.'; $('evHeadline').focus(); return; }
+    var de = evDateError(date);
+    if (de) { e.textContent = de; $('evDate').focus(); return; }
+    var iso = evIso(date);
+    var btn = $('evSave'); evSaving = true; btn.disabled = true; btn.textContent = 'Saving …';
+    evStatus('Saving the event …', true);
+    try {
+      var newPic = null, dropPic = evPic.remove && !evPic.blob;
+      var change = function (list) {
+        var i = list.findIndex(function (x) { return x.Event_Date === iso; });
+        var old = i >= 0 ? list[i] : null, rest = old ? evImages(old).slice(1) : [];
+        var imgs = evPic.blob && newPic ? [newPic].concat(rest)
+          : dropPic ? rest
+          : old ? evImages(old) : [];
+        var r = Object.assign({}, old || {}, { Event_Headline: headline, Event_Date: iso, Event_Description: desc });
+        if (imgs.length) r.Event_Images = imgs; else delete r.Event_Images;
+        if (i >= 0) { list[i] = r; return 'updated'; }
+        list.push(r);
+        return 'saved';
+      };
+      if (!useGitHub()) {
+        var local = ev.list.slice(); var act0 = change(local); // (no picture without GitHub)
+        download(EV_FILE, evText(local), 'text/javascript');
+        await popup('Downloaded', 'GitHub is not set up, so ' + EV_FILE + ' has been downloaded.\nPlease upload it to GitHub by hand.', OK);
+        ev.list = local; evRender(); evReset(); evStatus('Event ' + act0 + ' (download).');
+        return;
+      }
+      if (!(await ensureUnlocked())) { evStatus('Not saved.', true); return; }
+      // Same date already exists, but it was not the one opened for editing: ask before replacing it
+      var existing = evFind(ev.list, iso);
+      if (existing && ev.loadedDate !== iso) {
+        var rep = await popup('Replace event', 'There is already an event on ' + date + ': \"' + (existing.Event_Headline || '') + '\".\nReplace it with this one?',
+          [{ label: 'Replace', value: true }, { label: 'Cancel', value: false, cls: 'ghost' }]);
+        if (!rep) { evStatus('Not saved.', true); return; }
+      }
+      var action = 'saved';
+      // Picture: upload a new one first (its own file), then save Upcoming_Events.js with its path
+      if (evPic.blob) {
+        btn.textContent = 'Uploading picture …';
+        newPic = evPicPath(iso, headline);
+        await GITHUB.writeBase64(newPic, await blobB64(evPic.blob), null,
+          'Picture for event ' + date + (who ? ' (' + who + ')' : ''));
+        btn.textContent = 'Saving …';
+      }
+      var res;
+      try {
+        res = await evCommit(function (l) { action = change(l); },
+          function () { return 'Event ' + date + ' ' + action + (who ? ' (' + who + ')' : ''); });
+      } catch (x) {
+        if (newPic) GITHUB.remove(newPic, 'Unused picture removed').catch(function () {}); // not saved: picture not needed
+        throw x;
+      }
+      var list = res.list;
+      await evCleanupImages(res.before, list);
+      ev.list = list; ev.loaded = true; evRender(); evReset();
+      var t = new Date();
+      evStatus('✓ Saved on GitHub at ' + ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2) +
+        ' – visible on the website in about 1–2 minutes.');
+      await popup('Saved', 'The event on ' + date + ' has been ' + action + ' on GitHub.\nIt will be visible on the home page (index.html) and on events.html in about 1–2 minutes.', OK);
+    } catch (x) {
+      e.textContent = 'Saving failed: ' + msgOf(x);
+      evStatus('Not saved – see the error below.', true);
+      await popup('Saving failed', 'The event could not be saved:\n' + msgOf(x), OK);
+    } finally {
+      evSaving = false; btn.textContent = 'Save event'; btn.disabled = false;
+    }
+  }
+
+  async function evDelete() {
+    var e = $('evErr'); e.textContent = '';
+    if (evSaving || !ev.loadedDate) return;
+    var iso = ev.loadedDate, date = evShow(iso);
+    var ok = await popup('Delete event', 'Delete the event \"' + ($('evHeadline').value.trim() || date) + '\" on ' + date + '?',
+      [{ label: 'Delete', value: true, cls: 'danger' }, { label: 'Cancel', value: false, cls: 'ghost' }]);
+    if (!ok) return;
+    var btn = $('evDel'); evSaving = true; btn.disabled = true;
+    evStatus('Deleting the event …', true);
+    try {
+      if (!useGitHub()) {
+        var local = ev.list.filter(function (x) { return x.Event_Date !== iso; });
+        download(EV_FILE, evText(local), 'text/javascript');
+        await popup('Downloaded', 'GitHub is not set up, so ' + EV_FILE + ' has been downloaded.\nPlease upload it to GitHub by hand.', OK);
+        ev.list = local; evRender(); evReset(); evStatus('Event deleted (download).');
+        return;
+      }
+      if (!(await ensureUnlocked())) { evStatus('Not deleted.', true); return; }
+      var res = await evCommit(function (l) {
+        var i = l.findIndex(function (x) { return x.Event_Date === iso; });
+        if (i < 0) return false;
+        l.splice(i, 1);
+      }, 'Event ' + date + ' deleted' + (who ? ' (' + who + ')' : ''));
+      if (res) { ev.list = res.list; await evCleanupImages(res.before, res.list); } else ev.list = ev.list.filter(function (x) { return x.Event_Date !== iso; });
+      evRender(); evReset();
+      evStatus('✓ Event deleted on GitHub – the change is visible on the website in about 1–2 minutes.');
+    } catch (x) {
+      e.textContent = 'Deleting failed: ' + msgOf(x);
+      evStatus('Not deleted – see the error below.', true);
+      await popup('Deleting failed', 'The event could not be deleted:\n' + msgOf(x), OK);
+    } finally {
+      evSaving = false; btn.disabled = false;
+    }
+  }
+
+  $('evSave').addEventListener('click', function () { evSave().catch(function (x) { popup('Error', msgOf(x), OK); }); });
+  $('evDel').addEventListener('click', function () { evDelete().catch(function (x) { popup('Error', msgOf(x), OK); }); });
+  $('evNew').addEventListener('click', function () { evReset(); $('evHeadline').focus(); });
+
   if (canPublish) {
     if (useGitHub()) $('picBox').hidden = false; // pictures need the GitHub access
     $('hareEditor').hidden = false;
     hlLoad();
+    $('eventEditor').hidden = false;
+    if (useGitHub()) $('evPicBox').hidden = false; // pictures need the GitHub access
+    evLoad();
     $('webmaster').hidden = false;
     $('wmTitle').textContent = roleName;
     if (isModerator) document.querySelectorAll('#webmaster .wm-only').forEach(function (el) { el.hidden = true; });
     var ghEl = $('ghStatus');
     if (ghEl) {
       ghEl.textContent = useGitHub()
-        ? '✓ GitHub is set up – Save publishes run.js and the hare list directly (' +
+        ? '✓ GitHub is set up – Save publishes run.js, the hare list and the events directly (' +
           (autoPw ? 'unlocked automatically' : roleName + ' password once per session') + ').'
         : isModerator
           ? 'Moderator access to GitHub has not been set up yet – please contact the webmaster.'

@@ -14,6 +14,17 @@
 <link rel="stylesheet" href="style.css">
 <script>try{if(sessionStorage.getItem("achhh_member")===null){location.replace("index.html");}}catch(e){}</script>
 
+<style>
+/* Event editor (between Hare list and Moderator) */
+.event-editor .ev-form{margin-top:16px}
+.event-editor #evStatus{margin-bottom:10px}
+.event-editor #evStatus.dirty{color:#8a2a1a;font-weight:600}
+.event-editor #evText{min-height:200px;font-family:inherit}
+.event-editor .ev-hint{margin:6px 0 0;font-size:.85rem;color:var(--muted)}
+.event-editor .ev-table td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
+.event-editor .ev-edit{font:inherit;font-weight:600;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:2px 12px;cursor:pointer}
+.event-editor .ev-edit:hover{border-color:var(--accent)}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -83,6 +94,36 @@
     <div class="actions">
       <button class="btn ghost" type="button" id="hlAdd">Add hare</button>
       <button class="btn" type="button" id="hlSave">Save hare list</button>
+    </div>
+  </form>
+</section>
+<section class="panel event-editor" id="eventEditor" hidden>
+  <h3>Event</h3>
+  <p id="evStatus" role="status">Loading…</p>
+  <div id="evList" class="run-list"></div>
+  <form class="form ev-form" id="evForm" novalidate autocomplete="off">
+    <label for="evHeadline">Headline</label><input id="evHeadline">
+    <label for="evDate">Date</label><input id="evDate" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric">
+    <p class="loaded" id="evLoaded" role="status" hidden></p>
+    <label for="evText">Description</label><textarea id="evText" rows="10"></textarea>
+    <div id="evPicBox" hidden>
+      <label for="evPicFile">Picture (optional)</label>
+      <div class="pic-edit">
+        <img id="evPicPreview" alt="Picture of this event" hidden>
+        <div class="pic-buttons">
+          <label class="btn ghost pic-choose" for="evPicFile" id="evPicChoose">Choose picture</label>
+          <input type="file" id="evPicFile" accept="image/*" class="visually-hidden">
+          <button class="btn ghost danger-ghost" type="button" id="evPicRemove" hidden>Remove picture</button>
+        </div>
+      </div>
+      <p class="pic-note" id="evPicNote">One picture per event. It is made smaller automatically and shown below the description on events.html.</p>
+    </div>
+    <p class="ev-hint">Formatting (Markdown): <code># Heading</code>, <code>**bold**</code>, <code>*italic*</code>, <code>- list</code>, <code>---</code> line, <code>[text](https://…)</code>, <code>![Photo](Bilder/Event/name.jpg)</code>. A blank line starts a new paragraph.</p>
+    <p class="err" id="evErr" role="alert"></p>
+    <div class="actions">
+      <button class="btn ghost danger-ghost" type="button" id="evDel" hidden>Delete event</button>
+      <button class="btn ghost" type="button" id="evNew">New event</button>
+      <button class="btn" type="button" id="evSave">Save event</button>
     </div>
   </form>
 </section>
