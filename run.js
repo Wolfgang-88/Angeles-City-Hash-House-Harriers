@@ -403,14 +403,6 @@ var RUNS = [
     "image": "Bilder/Runs/Beach-482-20261216-201101.jpg"
   },
   {
-    "hash": "Beach Hash",
-    "number": "1000",
-    "date": "20/02/2027",
-    "location": "Test",
-    "remarks": "Test",
-    "hare": "me"
-  },
-  {
     "hash": "Full Moon Hash",
     "number": "157",
     "date": "22/05/2025",
