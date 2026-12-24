@@ -226,6 +226,14 @@ var RUNS = [
     "hare": "Nancy Boy"
   },
   {
+    "hash": "Angeles Hash",
+    "number": "2498",
+    "date": "27/12/2026",
+    "location": "Palm Canyon Estates aka Randys Place, in San Martin. Go over the Bridge to Nowhere (Sacobia River Bridge) and follow the road for 2.3km to the T-Junction. Turn left and follow the road 3.5km through the Aeta Village, then turn right on the marked concrete road. Go 100m, then turn left into Palm Canyon Estates. Take a left at the Y Junction and look for the cars on top of the hill. Turns will be marked with Paper and/or Powder. GPS: 15.230972, 120.494528 (15°13'51.5\"N 120°29'40.3\"E) (6FJV+9RJ) (https://maps.app.goo.gl/PQ6MMxW4mrgNZkZE7). BE AWARE that the turn down the marked road at the top of Randy's Place is very steep on the right side, and cars should approach as far to the left as possible. Journey time from Premiere Hotel to Randys Place is approx 35 minutes. REMINDER: The Jeepney(s) leave the Premiere Hotel promptly at 2 pm, so please arrive at least 15 minutes earlier to avail of this service. The On Home is at Valdez Store. This weeks trails are being laid in commemoration of a great Hasher Two Bottles, who died 2 years ago this week, RIP Two Bottles.",
+    "remarks": "San Martin is a naturally hilly area, so all trails involve hills. The Longer Trail is approximately 6 km long and the shorter trail is approximately 4 km long. Both trails will be wet feet. If these trails are too long or arduous for you, then please ask the hares for alternative shorter, easier options.",
+    "hare": "Facilitator & Brain Dead"
+  },
+  {
     "hash": "Beach Hash",
     "number": "461",
     "date": "24/05/2025",
