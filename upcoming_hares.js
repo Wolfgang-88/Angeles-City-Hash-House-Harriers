@@ -1,34 +1,6 @@
 // upcoming_hares.js – list of upcoming hares for angeles.html
 var upcomingHares = [
   {
-    "date": "29/11/2026",
-    "hares": [
-      "Deviant",
-      "Fugative"
-    ]
-  },
-  {
-    "date": "06/12/2026",
-    "hares": [
-      "Floppy Dick",
-      "Flug Nuts",
-      "Pink Vibrations"
-    ]
-  },
-  {
-    "date": "13/12/2026",
-    "hares": [
-      "Facilitator",
-      "Wingnut"
-    ]
-  },
-  {
-    "date": "20/12/2026",
-    "hares": [
-      "Nancy Boy"
-    ]
-  },
-  {
     "date": "27/12/2026",
     "hares": [
       "Facilitator",
@@ -60,7 +32,8 @@ var upcomingHares = [
   {
     "date": "24/01/2027",
     "hares": [
-      "Jake the Peg"
+      "Jake the Peg",
+      "Annerector"
     ]
   },
   {
@@ -72,20 +45,21 @@ var upcomingHares = [
   {
     "date": "07/02/2027",
     "hares": [
-      "Paddy Pacquiao",
-      "Bum Steer"
+      "No Hares Registered for this week, so we need are in need of Volunteers. This is the AGPU/2500 Special Run."
     ]
   },
   {
     "date": "14/02/2027",
     "hares": [
-      "No Hares Registered for this week, so we need are in need of Volunteers."
+      "Paddy Pacquiao",
+      "Bum Steer"
     ]
   },
   {
     "date": "21/02/2027",
     "hares": [
-      "No Hares Registered for this week, so we need are in need of Volunteers."
+      "Yakitty Yak",
+      "Kaput?"
     ]
   },
   {
