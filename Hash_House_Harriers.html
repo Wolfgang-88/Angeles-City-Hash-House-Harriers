@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Hash House Harriers</title>
-<meta name="claude:search" content="Hash House Harriers is a turn-based tile-laying board game for 2 to 4 players, against the computer or together on one device. Players extend a landscape of walled town circles, brown trails, meadows and ON ON checkpoints, place their hashers and score points. Green meadows and colourful roofs on a dark teal table. Strategy game similar to Carcassonne.">
+<meta name="claude:search" content="Hash House Harriers is a turn-based tile-laying board game for 2 players, against the computer or together on one device. Players extend a landscape of walled town circles, brown trails, meadows and ON ON checkpoints, place their hashers and score points. Green meadows and colourful roofs on a dark teal table. Strategy game similar to Carcassonne.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Grenze:wght@500;600&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#12363d;--panel:#0c272d;--line:#2b5a62;--ink:#fdf3da;--soft:#b9cfca;--gold:#f2b53a;--red:#c9432b}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:500 16px/1.45 "Alegreya Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+html{height:100%;overflow:hidden}
+#seen{position:fixed;inset:0;pointer-events:none;visibility:hidden}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.45 "Alegreya Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;margin:0;position:fixed;left:0;right:0;top:var(--top,0px);height:var(--h,100%);max-height:100dvh}
+header,footer{flex:none}main{min-height:0}
 h1,h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
 button,select,input{font:inherit;font-size:16px;color:var(--ink);min-height:44px;border-radius:8px}
 button{background:#1d4a53;border:1px solid var(--line);padding:0 14px;cursor:pointer;touch-action:manipulation}
@@ -16,20 +18,21 @@ button:hover{background:#275c66}button:disabled{opacity:.42;cursor:default}
 .go{background:var(--gold);border-color:var(--gold);color:#2b1a05;font-weight:700}.go:hover{background:#ffca5c}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style></head><body><div id="seen"></div>
 
 <style>
 header{display:flex;align-items:center;gap:8px 14px;padding:8px 14px;background:var(--panel);flex-wrap:wrap}
 header h1{font-size:32px;margin-right:auto}
-#home{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #5cff4a;border-radius:8px;background:#5cff4a;color:#06240a;font-weight:700;text-decoration:none;white-space:nowrap}#home:hover{background:#8dff80}
+#home{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid #5cff4a;border-radius:8px;background:#5cff4a;color:#06240a;font-weight:700;text-decoration:none;white-space:nowrap;touch-action:manipulation}#home:hover{background:#8dff80}
 #score{display:flex;gap:6px;flex:0 1 auto}
 #score div{display:grid;grid-template-columns:auto 1fr;column-gap:7px;align-items:center;padding:3px 10px 3px 6px;border-radius:8px;border:2px solid transparent;line-height:1.15}
 #score .on{border-color:var(--gold);background:#1d4a53}
 #score svg{width:24px;height:32px;grid-row:span 3}
 #score span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:var(--soft)}
 #score b{font-weight:700;font-size:17px;white-space:nowrap}#score small{font-size:14px;color:var(--soft);white-space:nowrap}
+@media(min-width:981px) and (max-width:1020px){#score{order:3;width:100%}#score div{flex:1}}
 @media(max-width:980px){header{padding:6px 8px}header h1{font-size:22px;flex:1}#score{order:3;width:100%}#score{gap:3px}#score div{flex:1;padding:3px 4px;column-gap:4px}#score svg{width:18px}#score b{font-size:15px}#score small{font-size:13px}}
-@media(max-width:480px){header h1{flex:1 0 100%}header button,#home{flex:1 1 auto;justify-content:center;padding:0 8px}#score svg{width:14px;height:20px;grid-row:1}#score b,#score small{grid-column:1/-1}#score b{font-size:14px}}
+@media(max-width:480px){#score svg{width:14px;height:20px;grid-row:1}#score b,#score small{grid-column:1/-1}#score b{font-size:14px}}
 </style>
 <header><h1>Hash House Harriers</h1><div id="score"></div>
 <button id="undo" title="Take back the last turn">Undo</button><button id="menu">Menu</button><a id="home" href="index.html">Back to Homepage</a></header>
@@ -89,6 +92,30 @@ table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:7px 4px
 <dialog id="end"><h2 id="won"></h2><table><thead><tr><th>Player</th><th>Circle</th><th>Trail</th><th>ON ON</th><th>Meadow</th><th>Total</th></tr></thead><tbody id="res"></tbody></table>
 <div class="row"><button class="go" id="again2">New game</button><button class="x">View board</button></div></dialog>
 
+<style>
+/* Touch-Geräte und schmale Ansichten: große Knöpfe */
+@media (pointer:coarse),(max-width:620px){
+button{min-height:60px;font-size:20px;font-weight:700;border-radius:12px}
+input,select{min-height:56px;font-size:18px}
+header button{min-height:54px;font-size:19px;padding:0 16px}
+#home{min-height:54px;font-size:19px;padding:0 16px;border-radius:12px}
+#zoom{gap:10px}#zoom button{width:60px;font-size:34px;font-weight:500}#zoom svg{width:28px;height:28px}
+#acts button{min-height:66px;font-size:20px}
+.chk{min-height:60px;font-size:19px}.chk input{width:34px;height:34px;min-height:34px}
+.row{gap:12px}#hint{font-size:18px}#left{font-size:16px}
+dialog{padding:16px 18px;inset:var(--top,0px) 0 auto;margin:10px auto;max-height:calc(var(--h,100dvh) - 20px)}
+dialog h1{font-size:34px}dialog p{margin:4px 0 10px}#start>p{font-size:15px;line-height:1.3}
+#start .row{position:sticky;bottom:-16px;background:var(--panel);margin:0;padding:10px 0 16px}
+.cnt [type=range]{height:56px}
+}
+@media(max-width:480px){header{gap:6px 8px}header h1{flex:1 0 100%}header button,#home{flex:1 1 auto;padding:0 6px;font-size:17px}}
+@media(max-width:360px){header button,#home{font-size:15px}}
+@media (max-height:480px) and (orientation:landscape){
+header{flex-wrap:nowrap;padding:4px 8px}header h1{display:none}#score{order:0;flex:1;width:auto}
+header button,#home{min-height:50px;font-size:17px;padding:0 10px}#home{white-space:normal;width:104px;flex:none;text-align:center;line-height:1.1}footer{grid-template-columns:auto minmax(0,1fr) auto;padding:5px 8px}#cur{width:56px;height:56px}
+#acts{grid-column:auto}#acts button{min-height:56px}#zoom{grid-auto-flow:column}
+}
+</style>
 <script>
 {
 const $=i=>document.getElementById(i), DX=[0,1,0,-1], DY=[-1,0,1,0];
@@ -331,14 +358,18 @@ function paint(now){
   for(const k of ks){const[x,y]=XY(k);if(vis(x,y))c.drawImage(art(G.b[k].t,G.b[k].r,G.b[k].z),x*100,y*100,100.3,100.3)}
   if(G.last&&!demo){const[x,y]=XY(G.last.k);c.strokeStyle=COL[G.last.p];c.lineWidth=3;c.strokeRect(x*100+1.5,y*100+1.5,97,97)}
   for(const k of ks){const q=G.b[k];if(q.fig){const[x,y]=XY(k),p=spot(q.t,q.fig.s,q.r);drawFig(c,x*100+p[0],y*100+p[1],q.fig.p,27)}}
-  if(ghost&&!demo){const X=ghost.x*100,Y=ghost.y*100;c.drawImage(art(G.cur,ghost.r,1),X,Y,100,100);c.strokeStyle='#fff';c.lineWidth=3;c.strokeRect(X,Y,100,100);
-    if(human())for(const i of free){const p=spot(G.cur,i,ghost.r);if(i==choice)continue;const x=X+p[0],y=Y+p[1];c.fillStyle='#fffbee';c.strokeStyle='#2b1a05';c.lineWidth=1.8;c.beginPath();c.arc(x,y,8,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(x-4,y);c.lineTo(x+4,y);c.moveTo(x,y-4);c.lineTo(x,y+4);c.stroke()}
-    if(human())for(const i in taken){const p=spot(G.cur,+i,ghost.r),x=X+p[0],y=Y+p[1];c.fillStyle=COL[taken[i]];c.strokeStyle=EDGE[taken[i]];c.lineWidth=1.6;c.beginPath();c.arc(x,y,5.5,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(x-3.6,y+3.6);c.lineTo(x+3.6,y-3.6);c.stroke()}
+  if(ghost&&!demo){const m=Math.min(12,Math.max(8,15/z)),X=ghost.x*100,Y=ghost.y*100;c.drawImage(art(G.cur,ghost.r,1),X,Y,100,100);c.strokeStyle='#fff';c.lineWidth=3;c.strokeRect(X,Y,100,100);
+    if(human())for(const i of free){const p=spot(G.cur,i,ghost.r);if(i==choice)continue;const x=X+p[0],y=Y+p[1];c.fillStyle='#fffbee';c.strokeStyle='#2b1a05';c.lineWidth=1.8;c.beginPath();c.arc(x,y,m,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(x-m/2,y);c.lineTo(x+m/2,y);c.moveTo(x,y-m/2);c.lineTo(x,y+m/2);c.stroke()}
+    if(human())for(const i in taken){const p=spot(G.cur,+i,ghost.r),x=X+p[0],y=Y+p[1];c.fillStyle=COL[taken[i]];c.strokeStyle=EDGE[taken[i]];c.lineWidth=1.6;c.beginPath();c.arc(x,y,m*.7,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(x-m*.46,y+m*.46);c.lineTo(x+m*.46,y-m*.46);c.stroke()}
     if(choice>=0){const p=spot(G.cur,choice,ghost.r);drawFig(c,X+p[0],Y+p[1],G.turn,29)}}
   floats=floats.filter(f=>now-f.t<2200);
   for(const f of floats){const a=(now-f.t)/2200;if(a<0)continue;const[x,y]=XY(f.k),s=Math.max(30,34/z);c.globalAlpha=Math.min(1,3-3*a);c.font=`600 ${s}px Grenze,Georgia,serif`;c.textAlign='center';c.lineWidth=s/5;c.strokeStyle='#0c272d';c.lineJoin='round';const Y=y*100+50-(calm?0:a*40)-f.o*s;c.strokeText('+'+f.pts,x*100+50,Y);c.fillStyle=f.p==3?'#d9c8ff':COL[f.p];c.fillText('+'+f.pts,x*100+50,Y);c.globalAlpha=1}
 }
 const ro=new ResizeObserver(()=>{const r=cv.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;if(demo)fit(true);dirty=true});ro.observe(cv);
+// Ragt der Rahmen über den sichtbaren Bildschirm hinaus, passt sich das Spiel dem sichtbaren Teil an
+const seen=new IntersectionObserver(es=>{const e=es[es.length-1],v=e.intersectionRect,st=document.documentElement.style;
+  if(v.height<240||v.height>=e.boundingClientRect.height-1){if(v.height>=240){st.removeProperty('--h');st.removeProperty('--top')}return}
+  st.setProperty('--top',v.top+'px');st.setProperty('--h',v.height+'px')},{threshold:Array.from({length:101},(_,i)=>i/100)});seen.observe($('seen'));
 function fit(now){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const k in G.b){const[x,y]=XY(k);a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}
   const w=(c-a+(demo?-1.5:3))*100,h=(d-b+(demo?-1.5:3))*100,z=demo?Math.max(W/w,H/h):Math.min(W/w,H/h);const g={x:(a+c+1)*50,y:(b+d+1)*50,z:Math.max(.2,Math.min(demo?2.2:1.5,z))};if(now){Object.assign(cam,g);goal=null}else goal=g;dirty=true}
 function look(x,y){const X=x*100+50,Y=y*100+50,z=goal?goal.z:cam.z;if(Math.abs(X-cam.x)*z>W/2-70*z||Math.abs(Y-cam.y)*z>H/2-70*z)goal={x:X,y:Y,z}}
@@ -383,13 +414,13 @@ function result(){
 function undo(){if(!hist.length||thinking)return;clearTimeout(timer);$('end').close();G=JSON.parse(hist.pop());floats=[];spotList=spots(G.b,G.cur);ghost=null;choice=-1;free=[];save();step()}
 function resume(g){demo=false;G=g;G.ps.forEach(p=>{if(p.name=='Du')p.name='You'});hist=[];ghost=null;choice=-1;free=[];floats=[];spotList=G.cur===null?[]:spots(G.b,G.cur);$('start').close();fit(true);if(G.over){ui();result()}else step()}
 
-$('pls').innerHTML=['You','Birke','Mira','Falk'].map((n,i)=>`<div class="pl">${wicht(i)}<input id="nm${i}" value="${n}" maxlength="14" aria-label="Name of player ${i+1}"><select id="kd${i}" aria-label="Type of player ${i+1}"><option value="human">Human</option><option value="easy">Easy AI</option><option value="hard">Hard AI</option>${i>1?'<option value="">Not playing</option>':''}</select></div>`).join('');
-$('kd0').value='human';$('kd1').value='hard';$('kd2').value='';$('kd3').value='';
+$('pls').innerHTML=['You','Birke'].map((n,i)=>`<div class="pl">${wicht(i)}<input id="nm${i}" value="${n}" maxlength="14" aria-label="Name of player ${i+1}"><select id="kd${i}" aria-label="Type of player ${i+1}"><option value="human">Human</option><option value="easy">Easy AI</option><option value="hard">Hard AI</option></select></div>`).join('');
+$('kd0').value='human';$('kd1').value='hard';
 const setLen=v=>{const n=Math.max(10,Math.min(200,Math.round(+v)||72));$('len').value=$('lenr').value=n;try{localStorage.setItem(KEY+'-n',n)}catch{}return n};
 $('lenr').oninput=()=>setLen($('lenr').value);$('len').onchange=()=>setLen($('len').value);
 try{setLen(localStorage.getItem(KEY+'-n')||72)}catch{}
-function showStart(){clearTimeout(timer);const s=load();$('cont').hidden=!(s&&s.b&&!s.over);$('start').showModal()}
-$('play').onclick=()=>{const ps=[];for(let i=0;i<4;i++)if($('kd'+i).value)ps.push({name:$('nm'+i).value.trim()||'Player '+(i+1),kind:$('kd'+i).value});demo=false;newGame(ps,setLen($('len').value),$('mead').checked);$('start').close();floats=[];Object.assign(cam,{x:50,y:50,z:Math.min(1.3,W/420)});goal=null;save();step()};
+function showStart(){clearTimeout(timer);const s=load();$('cont').hidden=!(s&&s.b&&!s.over&&s.ps.length==2);$('start').showModal();$('start').scrollTop=0}
+$('play').onclick=()=>{const ps=[];for(let i=0;i<2;i++)ps.push({name:$('nm'+i).value.trim()||'Player '+(i+1),kind:$('kd'+i).value});demo=false;newGame(ps,setLen($('len').value),$('mead').checked);$('start').close();floats=[];Object.assign(cam,{x:50,y:50,z:Math.min(1.3,W/290)});goal=null;save();step()};
 $('cont').onclick=()=>resume(load());
 $('start').oncancel=e=>e.preventDefault();
 // "Back to Homepage" auch bei offenem Dialog anklickbar (Dialoge sperren sonst die Kopfzeile)
@@ -427,7 +458,7 @@ cv.onwheel=e=>{e.preventDefault();goal=null;const w=at(e.offsetX,e.offsetY);cam.
 function selfPlay(n,kinds,mead=true,len=72){newGame(kinds.map((k,i)=>({name:'C'+i,kind:k})),len,mead);while(!G.over&&n-->0){think(G.ps[G.turn].kind);commit()}return G}
 self.muehlental={put:(x,y)=>put(x,y),st:()=>({ghost,choice,free,taken,spotList}),spot,rot,inside,TYPES,selfPlay,explore,get G(){return G},cam};
 const hot=self.claude?.hot;hot?.snapshot?.(()=>demo?{}:{g:G});
-const boot=d=>{selfPlay(34,['hard','hard','hard','hard']);ui();fit(true);requestAnimationFrame(paint);if(d&&d.g)resume(d.g);else showStart()};
+const boot=d=>{selfPlay(34,['hard','hard']);ui();fit(true);requestAnimationFrame(paint);if(d&&d.g)resume(d.g);else showStart()};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 document.fonts?.ready.then(()=>dirty=true);
 }
