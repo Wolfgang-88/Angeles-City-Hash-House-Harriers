@@ -110,21 +110,56 @@ dialog h1{font-size:34px}dialog p{margin:4px 0 10px}#start>p{font-size:15px;line
 #start .row{position:sticky;bottom:-16px;background:var(--panel);margin:0;padding:10px 0 16px}
 .cnt [type=range]{height:56px}
 }
-/* Handy hochkant: flache Kopfzeile, Fußzeile immer sichtbar */
-@media(max-width:620px) and (orientation:portrait){
-header{gap:5px 6px;padding:5px 6px}header h1{display:none}
-header button,#home{flex:1 1 auto;min-height:44px;padding:0 6px;font-size:16px;border-radius:10px}
-#score div{grid-template-columns:auto minmax(0,1fr) auto;padding:2px 7px;column-gap:6px}
-#score svg{width:18px;height:26px;grid-row:span 2}#score b{grid-column:auto;font-size:15px}#score small{grid-column:2/-1;font-size:13px}
-footer{gap:6px 10px;padding:6px 8px}#cur{width:56px;height:56px}#hint{font-size:17px;line-height:1.25}#left{font-size:15px}
-#acts button{min-height:54px;font-size:18px;white-space:nowrap}
-}
-@media(max-width:350px){header button,#home{font-size:15px}#acts button{font-size:16px}}
 @media (max-height:480px) and (orientation:landscape){
 header{flex-wrap:nowrap;padding:4px 8px}header h1{display:none}#score{order:0;flex:1;width:auto}
 header button,#home{min-height:50px;font-size:17px;padding:0 10px}#home{white-space:normal;width:104px;flex:none;text-align:center;line-height:1.1}footer{grid-template-columns:auto minmax(0,1fr) auto;padding:5px 8px}#cur{width:56px;height:56px}
 #acts{grid-column:auto}#acts button{min-height:56px}#zoom{grid-auto-flow:column}
 }
+/* Handy: alle Größen hängen an --u (ein Bruchteil des Bildschirms), damit die Schrift auch bei "Desktop-Website" groß bleibt */
+@media (orientation:portrait) and (max-width:620px),(orientation:portrait) and (pointer:coarse) and (max-aspect-ratio:7/10){
+:root{--u:min(1vw,.56vh)}
+header{gap:calc(1.6*var(--u));padding:calc(1.6*var(--u));display:grid;grid-template-columns:auto auto minmax(0,1fr)}header h1{display:none}
+header button,#home{flex:1 1 auto;min-height:calc(18*var(--u));padding:0 calc(1.4*var(--u));font-size:calc(8*var(--u));line-height:1;border-radius:calc(3*var(--u))}
+#home{white-space:normal;text-align:center;font-size:calc(7.6*var(--u))}
+#score{order:3;grid-column:1/-1;width:100%;gap:calc(1.6*var(--u))}
+#score div{flex:1 1 0;grid-template-columns:auto minmax(0,1fr);padding:calc(.6*var(--u)) calc(1.6*var(--u));column-gap:calc(1.6*var(--u));line-height:1.08}
+#score svg{width:calc(6*var(--u));height:calc(8*var(--u));grid-row:1}
+#score span{font-size:calc(7.2*var(--u))}#score b{grid-column:1/-1;font-size:calc(8*var(--u))}#score small{grid-column:1/-1;font-size:calc(6.8*var(--u))}
+footer{grid-template-columns:auto minmax(0,1fr);gap:calc(1.6*var(--u)) calc(2.6*var(--u));padding:calc(1.6*var(--u)) calc(2*var(--u))}
+#cur{width:calc(23*var(--u));height:calc(23*var(--u))}
+#hint{font-size:calc(8*var(--u));line-height:1.08;min-height:2.16em}#left{font-size:calc(7*var(--u));line-height:1.15}
+#acts{grid-column:1/-1;gap:calc(1.6*var(--u))}#acts button{flex:1 1 auto;min-height:calc(17*var(--u));padding:0 calc(1*var(--u));font-size:calc(8*var(--u));line-height:1;white-space:nowrap;border-radius:calc(3*var(--u))}
+#zoom{grid-auto-flow:column;gap:calc(2*var(--u));right:calc(2*var(--u));bottom:calc(2*var(--u))}
+#say{font-size:calc(6*var(--u));width:max-content}
+}
+@media (orientation:landscape) and (max-height:480px),(orientation:landscape) and (pointer:coarse) and (min-aspect-ratio:16/10) and (max-height:620px){
+:root{--u:min(1vh,.56vw)}
+header{flex-wrap:nowrap;gap:calc(2*var(--u));padding:calc(1*var(--u)) calc(2*var(--u))}header h1{display:none}
+header button,#home{min-height:calc(16*var(--u));font-size:calc(6.8*var(--u));line-height:1;padding:0 calc(2*var(--u));flex:none}
+#home{white-space:normal;width:min-content;text-align:center}
+#score{order:0;flex:1;width:auto}#score div{flex:1 1 0;padding:0 calc(1.4*var(--u));line-height:1.05;column-gap:calc(1.4*var(--u));grid-template-columns:auto minmax(0,1fr)}
+#score svg{width:calc(4.5*var(--u));height:calc(5.4*var(--u));grid-row:1}
+#score span{font-size:calc(5.2*var(--u))}#score b{grid-column:1/-1;font-size:calc(6.2*var(--u))}#score small{grid-column:1/-1;font-size:calc(5*var(--u))}
+footer{grid-template-columns:auto minmax(0,1fr) auto;gap:calc(2*var(--u));padding:calc(1*var(--u)) calc(2*var(--u))}
+#cur{width:calc(18*var(--u));height:calc(18*var(--u))}#hint{font-size:calc(6.4*var(--u));line-height:1.05}#left{font-size:calc(5.4*var(--u));line-height:1.1}
+#acts{grid-column:auto;gap:calc(1.6*var(--u))}#acts button{flex:none;min-height:calc(16*var(--u));font-size:calc(6.8*var(--u));padding:0 calc(2*var(--u))}
+#zoom{grid-auto-flow:column}
+#start{width:min(calc(165*var(--u)),96vw)!important}#start>p{display:none}#pls{display:grid;grid-template-columns:1fr 1fr;gap:calc(4*var(--u));margin-top:calc(2*var(--u))}
+}
+/* Fenster und Zoomknöpfe auf dem Handy mitwachsen lassen */
+@media (orientation:portrait) and (max-width:620px),(orientation:portrait) and (pointer:coarse) and (max-aspect-ratio:7/10),(orientation:landscape) and (max-height:480px),(orientation:landscape) and (pointer:coarse) and (min-aspect-ratio:16/10) and (max-height:620px){
+#zoom button{width:calc(15*var(--u));min-height:calc(15*var(--u));font-size:calc(9*var(--u));border-radius:calc(3*var(--u))}#zoom svg{width:calc(7.5*var(--u));height:calc(7.5*var(--u))}
+dialog{width:min(calc(94*var(--u)),96vw);padding:calc(4*var(--u));font-size:calc(4.8*var(--u))}
+dialog h1{font-size:calc(9*var(--u))}dialog h2{font-size:calc(9*var(--u))!important}#start>p{font-size:calc(4.6*var(--u))}
+dialog button,dialog input,dialog select{font-size:calc(5.2*var(--u));min-height:calc(14*var(--u))}
+.pl{grid-template-columns:calc(8*var(--u)) minmax(0,1fr) minmax(0,1fr);gap:calc(2*var(--u))}.pl svg{width:calc(7.5*var(--u));height:calc(11*var(--u))}
+.cnt{grid-template-columns:minmax(0,1fr) calc(24*var(--u))}.cnt [type=range]{height:calc(12*var(--u))}
+.chk{font-size:calc(5.2*var(--u));min-height:calc(12*var(--u))}.chk input{width:calc(8*var(--u));height:calc(8*var(--u));min-height:0}
+.row button{flex-basis:30%}dt{font-size:calc(5.4*var(--u))}th{font-size:calc(3.8*var(--u))}td:last-child{font-size:calc(6*var(--u))}
+}
+/* Fenster immer in der Mitte des sichtbaren Bildschirms */
+dialog{position:fixed;inset:calc(var(--top,0px) + var(--h,100vh)/2) 0 auto;margin:0 auto;transform:translateY(-50%);max-height:calc(var(--h,100vh) - 20px)}
+@supports (height:100dvh){dialog{top:calc(var(--top,0px) + var(--h,100dvh)/2);max-height:calc(var(--h,100dvh) - 20px)}}
 </style>
 <script>
 {
