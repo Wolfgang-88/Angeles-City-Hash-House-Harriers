@@ -2,12 +2,14 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Hash House Harriers</title>
 <meta name="claude:search" content="Hash House Harriers is a turn-based tile-laying board game for 2 players, against the computer or together on one device. Players extend a landscape of walled town circles, brown trails, meadows and ON ON checkpoints, place their hashers and score points. Green meadows and colourful roofs on a dark teal table. Strategy game similar to Carcassonne.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Grenze:wght@500;600&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#12363d;--panel:#0c272d;--line:#2b5a62;--ink:#fdf3da;--soft:#b9cfca;--gold:#f2b53a;--red:#c9432b}
 *{box-sizing:border-box;min-width:0}
-html{height:100%;overflow:hidden}
+/* Seite selbst nicht zoombar (sonst ragt die Kopfzeile hinaus und die Fußzeile verschwindet); das Spielfeld zoomt eigenständig */
+html{height:100%;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body,header,main,footer{touch-action:none}dialog,dialog *{touch-action:pan-y}dialog [type=range]{touch-action:none}
 #seen{position:fixed;inset:0;pointer-events:none;visibility:hidden}
 body{background:var(--bg);color:var(--ink);font:500 16px/1.45 "Alegreya Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;margin:0;position:fixed;left:0;right:0;top:var(--top,0px);height:var(--h,100%);max-height:100dvh}
 header,footer{flex:none}main{min-height:0}
@@ -108,8 +110,16 @@ dialog h1{font-size:34px}dialog p{margin:4px 0 10px}#start>p{font-size:15px;line
 #start .row{position:sticky;bottom:-16px;background:var(--panel);margin:0;padding:10px 0 16px}
 .cnt [type=range]{height:56px}
 }
-@media(max-width:480px){header{gap:6px 8px}header h1{flex:1 0 100%}header button,#home{flex:1 1 auto;padding:0 6px;font-size:17px}}
-@media(max-width:360px){header button,#home{font-size:15px}}
+/* Handy hochkant: flache Kopfzeile, Fußzeile immer sichtbar */
+@media(max-width:620px) and (orientation:portrait){
+header{gap:5px 6px;padding:5px 6px}header h1{display:none}
+header button,#home{flex:1 1 auto;min-height:44px;padding:0 6px;font-size:16px;border-radius:10px}
+#score div{grid-template-columns:auto minmax(0,1fr) auto;padding:2px 7px;column-gap:6px}
+#score svg{width:18px;height:26px;grid-row:span 2}#score b{grid-column:auto;font-size:15px}#score small{grid-column:2/-1;font-size:13px}
+footer{gap:6px 10px;padding:6px 8px}#cur{width:56px;height:56px}#hint{font-size:17px;line-height:1.25}#left{font-size:15px}
+#acts button{min-height:54px;font-size:18px;white-space:nowrap}
+}
+@media(max-width:350px){header button,#home{font-size:15px}#acts button{font-size:16px}}
 @media (max-height:480px) and (orientation:landscape){
 header{flex-wrap:nowrap;padding:4px 8px}header h1{display:none}#score{order:0;flex:1;width:auto}
 header button,#home{min-height:50px;font-size:17px;padding:0 10px}#home{white-space:normal;width:104px;flex:none;text-align:center;line-height:1.1}footer{grid-template-columns:auto minmax(0,1fr) auto;padding:5px 8px}#cur{width:56px;height:56px}
@@ -457,6 +467,7 @@ cv.onwheel=e=>{e.preventDefault();goal=null;const w=at(e.offsetX,e.offsetY);cam.
 
 function selfPlay(n,kinds,mead=true,len=72){newGame(kinds.map((k,i)=>({name:'C'+i,kind:k})),len,mead);while(!G.over&&n-->0){think(G.ps[G.turn].kind);commit()}return G}
 self.muehlental={put:(x,y)=>put(x,y),st:()=>({ghost,choice,free,taken,spotList}),spot,rot,inside,TYPES,selfPlay,explore,get G(){return G},cam};
+for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault(),{passive:false}); // iPhone: kein Seitenzoom
 const hot=self.claude?.hot;hot?.snapshot?.(()=>demo?{}:{g:G});
 const boot=d=>{selfPlay(34,['hard','hard']);ui();fit(true);requestAnimationFrame(paint);if(d&&d.g)resume(d.g);else showStart()};
 hot?.ready?hot.ready(boot):boot(hot?.data);
