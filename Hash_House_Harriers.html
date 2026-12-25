@@ -119,16 +119,16 @@ header button,#home{min-height:50px;font-size:17px;padding:0 10px}#home{white-sp
 @media (orientation:portrait) and (max-width:620px),(orientation:portrait) and (pointer:coarse) and (max-aspect-ratio:7/10){
 :root{--u:min(1vw,.56vh)}
 header{gap:calc(1.6*var(--u));padding:calc(1.6*var(--u));display:grid;grid-template-columns:auto auto minmax(0,1fr)}header h1{display:none}
-header button,#home{flex:1 1 auto;min-height:calc(18*var(--u));padding:0 calc(1.4*var(--u));font-size:calc(8*var(--u));line-height:1;border-radius:calc(3*var(--u))}
-#home{white-space:normal;text-align:center;font-size:calc(7.6*var(--u))}
+header button,#home{flex:1 1 auto;min-height:calc(14.5*var(--u));padding:0 calc(1.4*var(--u));font-size:calc(6.3*var(--u));line-height:1;border-radius:calc(3*var(--u))}
+#home{white-space:normal;text-align:center;font-size:calc(6*var(--u))}
 #score{order:3;grid-column:1/-1;width:100%;gap:calc(1.6*var(--u))}
 #score div{flex:1 1 0;grid-template-columns:auto minmax(0,1fr);padding:calc(.6*var(--u)) calc(1.6*var(--u));column-gap:calc(1.6*var(--u));line-height:1.08}
-#score svg{width:calc(6*var(--u));height:calc(8*var(--u));grid-row:1}
-#score span{font-size:calc(7.2*var(--u))}#score b{grid-column:1/-1;font-size:calc(8*var(--u))}#score small{grid-column:1/-1;font-size:calc(6.8*var(--u))}
+#score svg{width:calc(5*var(--u));height:calc(6.6*var(--u));grid-row:1}
+#score span{font-size:calc(5.7*var(--u))}#score b{grid-column:1/-1;font-size:calc(6.3*var(--u))}#score small{grid-column:1/-1;font-size:calc(5.4*var(--u))}
 footer{grid-template-columns:auto minmax(0,1fr);gap:calc(1.6*var(--u)) calc(2.6*var(--u));padding:calc(1.6*var(--u)) calc(2*var(--u))}
-#cur{width:calc(23*var(--u));height:calc(23*var(--u))}
-#hint{font-size:calc(8*var(--u));line-height:1.08;min-height:2.16em}#left{font-size:calc(7*var(--u));line-height:1.15}
-#acts{grid-column:1/-1;gap:calc(1.6*var(--u))}#acts button{flex:1 1 auto;min-height:calc(17*var(--u));padding:0 calc(1*var(--u));font-size:calc(8*var(--u));line-height:1;white-space:nowrap;border-radius:calc(3*var(--u))}
+#cur{width:calc(19*var(--u));height:calc(19*var(--u))}
+#hint{font-size:calc(6.3*var(--u));line-height:1.08;min-height:2.16em}#left{font-size:calc(5.5*var(--u));line-height:1.15}
+#acts{grid-column:1/-1;gap:calc(1.6*var(--u))}#acts button{flex:1 1 auto;min-height:calc(14.5*var(--u));padding:0 calc(1*var(--u));font-size:calc(6.3*var(--u));line-height:1;white-space:nowrap;border-radius:calc(3*var(--u))}
 #zoom{grid-auto-flow:column;gap:calc(2*var(--u));right:calc(2*var(--u));bottom:calc(2*var(--u))}
 #say{font-size:calc(6*var(--u));width:max-content}
 }
@@ -389,6 +389,8 @@ function drawFig(c,x,y,p,h){c.save();c.translate(x,y);const s=h/36;c.scale(s,s);
 
 const cv=$('board'),cx=cv.getContext('2d'),cam={x:50,y:50,z:1};let goal=null,W=1,H=1,dpr=1,dirty=true;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// "Desktop-Website" auf dem Handy: die Seite ist viel breiter als das Gerät, Spielfeld entsprechend vergrößern
+const big=()=>{const w=innerWidth,h=innerHeight,q=w/h;return !matchMedia('(pointer:coarse)').matches?1:q<=.7?Math.max(1,w/400):q>=1.6&&h<=620?Math.max(1,w/850):1};
 const human=()=>!demo&&G&&!G.over&&G.ps[G.turn].kind=='human';
 function paint(now){
   requestAnimationFrame(paint);
@@ -403,12 +405,12 @@ function paint(now){
   for(const k of ks){const[x,y]=XY(k);if(vis(x,y))c.drawImage(art(G.b[k].t,G.b[k].r,G.b[k].z),x*100,y*100,100.3,100.3)}
   if(G.last&&!demo){const[x,y]=XY(G.last.k);c.strokeStyle=COL[G.last.p];c.lineWidth=3;c.strokeRect(x*100+1.5,y*100+1.5,97,97)}
   for(const k of ks){const q=G.b[k];if(q.fig){const[x,y]=XY(k),p=spot(q.t,q.fig.s,q.r);drawFig(c,x*100+p[0],y*100+p[1],q.fig.p,27)}}
-  if(ghost&&!demo){const m=Math.min(12,Math.max(8,15/z)),X=ghost.x*100,Y=ghost.y*100;c.drawImage(art(G.cur,ghost.r,1),X,Y,100,100);c.strokeStyle='#fff';c.lineWidth=3;c.strokeRect(X,Y,100,100);
+  if(ghost&&!demo){const m=Math.min(12,Math.max(8,15*big()/z)),X=ghost.x*100,Y=ghost.y*100;c.drawImage(art(G.cur,ghost.r,1),X,Y,100,100);c.strokeStyle='#fff';c.lineWidth=3;c.strokeRect(X,Y,100,100);
     if(human())for(const i of free){const p=spot(G.cur,i,ghost.r);if(i==choice)continue;const x=X+p[0],y=Y+p[1];c.fillStyle='#fffbee';c.strokeStyle='#2b1a05';c.lineWidth=1.8;c.beginPath();c.arc(x,y,m,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(x-m/2,y);c.lineTo(x+m/2,y);c.moveTo(x,y-m/2);c.lineTo(x,y+m/2);c.stroke()}
     if(human())for(const i in taken){const p=spot(G.cur,+i,ghost.r),x=X+p[0],y=Y+p[1];c.fillStyle=COL[taken[i]];c.strokeStyle=EDGE[taken[i]];c.lineWidth=1.6;c.beginPath();c.arc(x,y,m*.7,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(x-m*.46,y+m*.46);c.lineTo(x+m*.46,y-m*.46);c.stroke()}
     if(choice>=0){const p=spot(G.cur,choice,ghost.r);drawFig(c,X+p[0],Y+p[1],G.turn,29)}}
   floats=floats.filter(f=>now-f.t<2200);
-  for(const f of floats){const a=(now-f.t)/2200;if(a<0)continue;const[x,y]=XY(f.k),s=Math.max(30,34/z);c.globalAlpha=Math.min(1,3-3*a);c.font=`600 ${s}px Grenze,Georgia,serif`;c.textAlign='center';c.lineWidth=s/5;c.strokeStyle='#0c272d';c.lineJoin='round';const Y=y*100+50-(calm?0:a*40)-f.o*s;c.strokeText('+'+f.pts,x*100+50,Y);c.fillStyle=f.p==3?'#d9c8ff':COL[f.p];c.fillText('+'+f.pts,x*100+50,Y);c.globalAlpha=1}
+  for(const f of floats){const a=(now-f.t)/2200;if(a<0)continue;const[x,y]=XY(f.k),s=Math.max(30,34*big()/z);c.globalAlpha=Math.min(1,3-3*a);c.font=`600 ${s}px Grenze,Georgia,serif`;c.textAlign='center';c.lineWidth=s/5;c.strokeStyle='#0c272d';c.lineJoin='round';const Y=y*100+50-(calm?0:a*40)-f.o*s;c.strokeText('+'+f.pts,x*100+50,Y);c.fillStyle=f.p==3?'#d9c8ff':COL[f.p];c.fillText('+'+f.pts,x*100+50,Y);c.globalAlpha=1}
 }
 const ro=new ResizeObserver(()=>{const r=cv.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;if(demo)fit(true);dirty=true});ro.observe(cv);
 // Ragt der Rahmen über den sichtbaren Bildschirm hinaus, passt sich das Spiel dem sichtbaren Teil an
@@ -416,9 +418,9 @@ const seen=new IntersectionObserver(es=>{const e=es[es.length-1],v=e.intersectio
   if(v.height<240||v.height>=e.boundingClientRect.height-1){if(v.height>=240){st.removeProperty('--h');st.removeProperty('--top')}return}
   st.setProperty('--top',v.top+'px');st.setProperty('--h',v.height+'px')},{threshold:Array.from({length:101},(_,i)=>i/100)});seen.observe($('seen'));
 function fit(now){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const k in G.b){const[x,y]=XY(k);a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}
-  const w=(c-a+(demo?-1.5:3))*100,h=(d-b+(demo?-1.5:3))*100,z=demo?Math.max(W/w,H/h):Math.min(W/w,H/h);const g={x:(a+c+1)*50,y:(b+d+1)*50,z:Math.max(.2,Math.min(demo?2.2:1.5,z))};if(now){Object.assign(cam,g);goal=null}else goal=g;dirty=true}
+  const w=(c-a+(demo?-1.5:3))*100,h=(d-b+(demo?-1.5:3))*100,z=demo?Math.max(W/w,H/h):Math.min(W/w,H/h);const g={x:(a+c+1)*50,y:(b+d+1)*50,z:Math.max(.2,Math.min((demo?2.2:1.5)*big(),z))};if(now){Object.assign(cam,g);goal=null}else goal=g;dirty=true}
 function look(x,y){const X=x*100+50,Y=y*100+50,z=goal?goal.z:cam.z;if(Math.abs(X-cam.x)*z>W/2-70*z||Math.abs(Y-cam.y)*z>H/2-70*z)goal={x:X,y:Y,z}}
-const zoomBy=f=>{const g=goal||cam;goal={x:g.x,y:g.y,z:Math.max(.2,Math.min(3,g.z*f))}};
+const zoomBy=f=>{const g=goal||cam;goal={x:g.x,y:g.y,z:Math.max(.2,Math.min(3*big(),g.z*f))}};
 
 /* ---------- Ablauf ---------- */
 let sayT=0;function say(t){$('say').textContent=t;$('say').style.opacity=1;clearTimeout(sayT);sayT=setTimeout(()=>$('say').style.opacity=0,3800)}
@@ -465,7 +467,7 @@ const setLen=v=>{const n=Math.max(10,Math.min(200,Math.round(+v)||72));$('len').
 $('lenr').oninput=()=>setLen($('lenr').value);$('len').onchange=()=>setLen($('len').value);
 try{setLen(localStorage.getItem(KEY+'-n')||72)}catch{}
 function showStart(){clearTimeout(timer);const s=load();$('cont').hidden=!(s&&s.b&&!s.over&&s.ps.length==2);$('start').showModal();$('start').scrollTop=0}
-$('play').onclick=()=>{const ps=[];for(let i=0;i<2;i++)ps.push({name:$('nm'+i).value.trim()||'Player '+(i+1),kind:$('kd'+i).value});demo=false;newGame(ps,setLen($('len').value),$('mead').checked);$('start').close();floats=[];Object.assign(cam,{x:50,y:50,z:Math.min(1.3,W/290)});goal=null;save();step()};
+$('play').onclick=()=>{const ps=[];for(let i=0;i<2;i++)ps.push({name:$('nm'+i).value.trim()||'Player '+(i+1),kind:$('kd'+i).value});demo=false;newGame(ps,setLen($('len').value),$('mead').checked);$('start').close();floats=[];Object.assign(cam,{x:50,y:50,z:Math.min(1.3*big(),W/290,H/230)});goal=null;save();step()};
 $('cont').onclick=()=>resume(load());
 $('start').oncancel=e=>e.preventDefault();
 // "Back to Homepage" auch bei offenem Dialog anklickbar (Dialoge sperren sonst die Kopfzeile)
@@ -480,17 +482,17 @@ $('zi').onclick=()=>zoomBy(1.3);$('zo').onclick=()=>zoomBy(1/1.3);$('zf').onclic
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||demo||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase(),i=['arrowup','arrowright','arrowdown','arrowleft'].indexOf(k);
   if(k=='r')turnTile();else if(k=='h')nextFig();else if(k=='enter'&&e.target.tagName!='BUTTON'){if(human())endTurn()}else if(k=='+')zoomBy(1.3);else if(k=='-')zoomBy(1/1.3);else if(i>=0){const g=goal||cam;goal={x:g.x+DX[i]*90/cam.z,y:g.y+DY[i]*90/cam.z,z:g.z}}else return;e.preventDefault()});
 // Ziehen, Zoomen, Tippen
-const pt=new Map;let moved=0,multi=false;const TAP=12;
+const pt=new Map;let moved=0,multi=false;const TAP=12*big();
 const at=(X,Y)=>[(X-W/2)/cam.z+cam.x,(Y-H/2)/cam.z+cam.y];
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);if(!pt.size){moved=0;multi=false}pt.set(e.pointerId,[e.offsetX,e.offsetY]);if(pt.size>1)multi=true};
 cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];moved=Math.max(moved,Math.hypot(n[0]-o[0],n[1]-o[1]));if(moved<TAP&&!multi)return;
   goal=null;if(pt.size==1){cam.x-=(n[0]-o[0])/cam.z;cam.y-=(n[1]-o[1])/cam.z}
-  else{const q=[...pt].find(p=>p[0]!=e.pointerId)[1],d0=Math.hypot(o[0]-q[0],o[1]-q[1]),d1=Math.hypot(n[0]-q[0],n[1]-q[1]),m0=[(o[0]+q[0])/2,(o[1]+q[1])/2],m1=[(n[0]+q[0])/2,(n[1]+q[1])/2],w=at(...m0);cam.z=Math.max(.2,Math.min(3,cam.z*d1/Math.max(1,d0)));cam.x=w[0]-(m1[0]-W/2)/cam.z;cam.y=w[1]-(m1[1]-H/2)/cam.z}
+  else{const q=[...pt].find(p=>p[0]!=e.pointerId)[1],d0=Math.hypot(o[0]-q[0],o[1]-q[1]),d1=Math.hypot(n[0]-q[0],n[1]-q[1]),m0=[(o[0]+q[0])/2,(o[1]+q[1])/2],m1=[(n[0]+q[0])/2,(n[1]+q[1])/2],w=at(...m0);cam.z=Math.max(.2,Math.min(3*big(),cam.z*d1/Math.max(1,d0)));cam.x=w[0]-(m1[0]-W/2)/cam.z;cam.y=w[1]-(m1[1]-H/2)/cam.z}
   pt.set(e.pointerId,n);dirty=true};
 cv.onpointercancel=e=>pt.delete(e.pointerId);
 cv.onpointerup=e=>{if(!pt.delete(e.pointerId)||pt.size||multi||moved>=TAP||!human())return;const[x,y]=at(e.offsetX,e.offsetY),X=Math.floor(x/100),Y=Math.floor(y/100);
   if(ghost&&ghost.x==X&&ghost.y==Y){
-    const T=TYPES[G.cur],l=rot([x-X*100,y-Y*100],(4-ghost.r)%4);let b=-1,bd=Math.min(20,26/cam.z);
+    const T=TYPES[G.cur],l=rot([x-X*100,y-Y*100],(4-ghost.r)%4);let b=-1,bd=Math.min(20,26*big()/cam.z);
     T.segs.forEach((s,i)=>{if(s.ty=='G'&&!G.mead)return;const p=spot(G.cur,i,ghost.r),d=Math.hypot(X*100+p[0]-x,Y*100+p[1]-y);if(d<bd){bd=d;b=i}});
     let w=T.polys.findIndex(q=>inside(l,q));if(w<0&&b<0)w=T.polys.findIndex(q=>[[5,0],[-5,0],[0,5],[0,-5]].some(d=>inside([l[0]+d[0],l[1]+d[1]],q)));if(w>=0)b=w; // die ganze Stadt ist Tippfläche
     if(b<0)turnTile();
@@ -498,7 +500,7 @@ cv.onpointerup=e=>{if(!pt.delete(e.pointerId)||pt.size||multi||moved>=TAP||!huma
     else if(b in taken){const o=G.ps[taken[b]].name;say('This '+(T.segs[b].ty=='M'?'ON ON':PLACE[T.segs[b].ty].toLowerCase())+' already belongs to '+(o=='You'?'you':o)+'.')}
     else say('All your hashers are out.')}
   else if(spotList.some(s=>s.x==X&&s.y==Y))put(X,Y);else if(dead.some(s=>s.x==X&&s.y==Y))say('Dead spot: none of the remaining tiles fits here.');else if(ghost){ghost=null;choice=-1;free=[];ui()}};
-cv.onwheel=e=>{e.preventDefault();goal=null;const w=at(e.offsetX,e.offsetY);cam.z=Math.max(.2,Math.min(3,cam.z*Math.exp(-e.deltaY*.0014)));cam.x=w[0]-(e.offsetX-W/2)/cam.z;cam.y=w[1]-(e.offsetY-H/2)/cam.z;dirty=true};
+cv.onwheel=e=>{e.preventDefault();goal=null;const w=at(e.offsetX,e.offsetY);cam.z=Math.max(.2,Math.min(3*big(),cam.z*Math.exp(-e.deltaY*.0014)));cam.x=w[0]-(e.offsetX-W/2)/cam.z;cam.y=w[1]-(e.offsetY-H/2)/cam.z;dirty=true};
 
 function selfPlay(n,kinds,mead=true,len=72){newGame(kinds.map((k,i)=>({name:'C'+i,kind:k})),len,mead);while(!G.over&&n-->0){think(G.ps[G.turn].kind);commit()}return G}
 self.muehlental={put:(x,y)=>put(x,y),st:()=>({ghost,choice,free,taken,spotList}),spot,rot,inside,TYPES,selfPlay,explore,get G(){return G},cam};
