@@ -1,10 +1,10 @@
-// ACH3_Webpage.js – created by ACH3_Data_V.1.0.104  on 2026-12-19 12:57
-// 973 hashers with 10+ runs, sorted by runs (descending)
+// ACH3_Webpage.js – created by ACH3_Data_V.1.0.107  on 2026-12-25 13:47
+// 977 hashers with 10+ runs, sorted by runs (descending)
 var hashers = [
   {
     "name": "Saput",
-    "lastRun": 2494,
-    "runs": 1421
+    "lastRun": 2497,
+    "runs": 1424
   },
   {
     "name": "Induces Menstruation (RIP)",
@@ -18,13 +18,13 @@ var hashers = [
   },
   {
     "name": "Dances With Dogs",
-    "lastRun": 2494,
-    "runs": 997
+    "lastRun": 2497,
+    "runs": 1000
   },
   {
     "name": "Floppy Dick",
-    "lastRun": 2493,
-    "runs": 977
+    "lastRun": 2495,
+    "runs": 979
   },
   {
     "name": "Armpit (RIP)",
@@ -38,8 +38,8 @@ var hashers = [
   },
   {
     "name": "Bum Steer",
-    "lastRun": 2494,
-    "runs": 843
+    "lastRun": 2497,
+    "runs": 845
   },
   {
     "name": "Morphine (RIP)",
@@ -58,8 +58,8 @@ var hashers = [
   },
   {
     "name": "Pin Pin",
-    "lastRun": 2494,
-    "runs": 787
+    "lastRun": 2497,
+    "runs": 789
   },
   {
     "name": "Cherry Godfather (RIP)",
@@ -68,8 +68,8 @@ var hashers = [
   },
   {
     "name": "Lost In Subic",
-    "lastRun": 2494,
-    "runs": 744
+    "lastRun": 2496,
+    "runs": 745
   },
   {
     "name": "Gypsy (RIP)",
@@ -88,8 +88,8 @@ var hashers = [
   },
   {
     "name": "B1",
-    "lastRun": 2494,
-    "runs": 671
+    "lastRun": 2497,
+    "runs": 673
   },
   {
     "name": "Malibog Kalbo",
@@ -103,8 +103,8 @@ var hashers = [
   },
   {
     "name": "Kaput",
-    "lastRun": 2494,
-    "runs": 648
+    "lastRun": 2497,
+    "runs": 650
   },
   {
     "name": "Dragon Lady",
@@ -123,13 +123,13 @@ var hashers = [
   },
   {
     "name": "Soldermiser",
-    "lastRun": 2494,
-    "runs": 560
+    "lastRun": 2496,
+    "runs": 562
   },
   {
     "name": "Mouse",
-    "lastRun": 2490,
-    "runs": 558
+    "lastRun": 2497,
+    "runs": 559
   },
   {
     "name": "Picasso (RIP)",
@@ -148,8 +148,8 @@ var hashers = [
   },
   {
     "name": "Soggy Butt",
-    "lastRun": 2494,
-    "runs": 536
+    "lastRun": 2497,
+    "runs": 539
   },
   {
     "name": "Short Circuit",
@@ -162,14 +162,14 @@ var hashers = [
     "runs": 514
   },
   {
+    "name": "Au Per",
+    "lastRun": 2497,
+    "runs": 511
+  },
+  {
     "name": "Kiwi Clit Licker",
     "lastRun": 2321,
     "runs": 509
-  },
-  {
-    "name": "Au Per",
-    "lastRun": 2494,
-    "runs": 508
   },
   {
     "name": "Union Jack",
@@ -178,8 +178,8 @@ var hashers = [
   },
   {
     "name": "Vendor Bender",
-    "lastRun": 2493,
-    "runs": 497
+    "lastRun": 2497,
+    "runs": 499
   },
   {
     "name": "Pussy Licker",
@@ -188,8 +188,8 @@ var hashers = [
   },
   {
     "name": "Trucker Fucker",
-    "lastRun": 2494,
-    "runs": 470
+    "lastRun": 2497,
+    "runs": 471
   },
   {
     "name": "Bakla Banger",
@@ -203,8 +203,8 @@ var hashers = [
   },
   {
     "name": "Sirena",
-    "lastRun": 2494,
-    "runs": 466
+    "lastRun": 2497,
+    "runs": 467
   },
   {
     "name": "F.C. Mick",
@@ -218,8 +218,8 @@ var hashers = [
   },
   {
     "name": "Stump Jumper",
-    "lastRun": 2494,
-    "runs": 444
+    "lastRun": 2497,
+    "runs": 447
   },
   {
     "name": "Paparazzi",
@@ -227,19 +227,19 @@ var hashers = [
     "runs": 441
   },
   {
+    "name": "Nancy Boy",
+    "lastRun": 2497,
+    "runs": 439
+  },
+  {
     "name": "Bush Diver (RIP)",
     "lastRun": 2300,
     "runs": 439
   },
   {
-    "name": "Nancy Boy",
-    "lastRun": 2494,
-    "runs": 437
-  },
-  {
     "name": "Stolen Property",
-    "lastRun": 2494,
-    "runs": 435
+    "lastRun": 2497,
+    "runs": 438
   },
   {
     "name": "Smack My Arse",
@@ -258,13 +258,13 @@ var hashers = [
   },
   {
     "name": "Sunshine",
-    "lastRun": 2494,
-    "runs": 424
+    "lastRun": 2496,
+    "runs": 426
   },
   {
     "name": "Beaver Trapper",
-    "lastRun": 2490,
-    "runs": 422
+    "lastRun": 2496,
+    "runs": 423
   },
   {
     "name": "Boomerang",
@@ -273,13 +273,13 @@ var hashers = [
   },
   {
     "name": "Kunt Thief",
-    "lastRun": 2494,
-    "runs": 408
+    "lastRun": 2497,
+    "runs": 411
   },
   {
     "name": "Suso",
-    "lastRun": 2494,
-    "runs": 404
+    "lastRun": 2496,
+    "runs": 406
   },
   {
     "name": "Hash Cunt Tree (RIP)",
@@ -293,8 +293,8 @@ var hashers = [
   },
   {
     "name": "Deviant",
-    "lastRun": 2494,
-    "runs": 390
+    "lastRun": 2496,
+    "runs": 391
   },
   {
     "name": "Malibog D'Vice",
@@ -307,6 +307,11 @@ var hashers = [
     "runs": 387
   },
   {
+    "name": "Moby Vic",
+    "lastRun": 2497,
+    "runs": 369
+  },
+  {
     "name": "Lites (RIP)",
     "lastRun": null,
     "runs": 367
@@ -315,11 +320,6 @@ var hashers = [
     "name": "Golden Shower",
     "lastRun": 2167,
     "runs": 367
-  },
-  {
-    "name": "Moby Vic",
-    "lastRun": 2490,
-    "runs": 366
   },
   {
     "name": "Maribeth Velasquez",
@@ -338,8 +338,8 @@ var hashers = [
   },
   {
     "name": "Paddy Pacquiao",
-    "lastRun": 2494,
-    "runs": 350
+    "lastRun": 2495,
+    "runs": 351
   },
   {
     "name": "Soft Cock",
@@ -353,18 +353,18 @@ var hashers = [
   },
   {
     "name": "Conimiser",
-    "lastRun": 2494,
-    "runs": 340
+    "lastRun": 2496,
+    "runs": 342
   },
   {
     "name": "WC Fields",
-    "lastRun": 2492,
-    "runs": 339
+    "lastRun": 2496,
+    "runs": 340
   },
   {
     "name": "Mr Quickie",
-    "lastRun": 2494,
-    "runs": 338
+    "lastRun": 2496,
+    "runs": 339
   },
   {
     "name": "Haystack (RIP)",
@@ -387,13 +387,13 @@ var hashers = [
     "runs": 310
   },
   {
-    "name": "Mad Max",
-    "lastRun": 1791,
-    "runs": 306
+    "name": "Warm Piss",
+    "lastRun": 2497,
+    "runs": 307
   },
   {
-    "name": "Warm Piss",
-    "lastRun": 2492,
+    "name": "Mad Max",
+    "lastRun": 1791,
     "runs": 306
   },
   {
@@ -423,8 +423,13 @@ var hashers = [
   },
   {
     "name": "Lucky Wife",
-    "lastRun": 2494,
-    "runs": 289
+    "lastRun": 2496,
+    "runs": 290
+  },
+  {
+    "name": "Bush Wanker",
+    "lastRun": 2497,
+    "runs": 288
   },
   {
     "name": "Guardian Angel",
@@ -437,6 +442,11 @@ var hashers = [
     "runs": 288
   },
   {
+    "name": "Wait Lang",
+    "lastRun": 2496,
+    "runs": 288
+  },
+  {
     "name": "Marro",
     "lastRun": 2298,
     "runs": 287
@@ -445,16 +455,6 @@ var hashers = [
     "name": "Dickhead",
     "lastRun": 2476,
     "runs": 286
-  },
-  {
-    "name": "Wait Lang",
-    "lastRun": 2494,
-    "runs": 286
-  },
-  {
-    "name": "Bush Wanker",
-    "lastRun": 2494,
-    "runs": 285
   },
   {
     "name": "Blazing Wallet",
@@ -473,8 +473,8 @@ var hashers = [
   },
   {
     "name": "Abandoned Sole",
-    "lastRun": 2494,
-    "runs": 278
+    "lastRun": 2497,
+    "runs": 281
   },
   {
     "name": "Shortage",
@@ -488,8 +488,8 @@ var hashers = [
   },
   {
     "name": "Tight Ass",
-    "lastRun": 2493,
-    "runs": 266
+    "lastRun": 2497,
+    "runs": 268
   },
   {
     "name": "Serial Selfie",
@@ -518,13 +518,13 @@ var hashers = [
   },
   {
     "name": "Honey Dew",
-    "lastRun": 2494,
-    "runs": 250
+    "lastRun": 2496,
+    "runs": 251
   },
   {
     "name": "Skywanker",
-    "lastRun": 2472,
-    "runs": 245
+    "lastRun": 2495,
+    "runs": 246
   },
   {
     "name": "Tigger",
@@ -533,7 +533,12 @@ var hashers = [
   },
   {
     "name": "Not Yet",
-    "lastRun": 2494,
+    "lastRun": 2497,
+    "runs": 242
+  },
+  {
+    "name": "Facilitator",
+    "lastRun": 2497,
     "runs": 239
   },
   {
@@ -542,19 +547,14 @@ var hashers = [
     "runs": 237
   },
   {
-    "name": "Facilitator",
-    "lastRun": 2494,
-    "runs": 237
+    "name": "Two Snakes Fucking",
+    "lastRun": 2497,
+    "runs": 233
   },
   {
     "name": "Proposition",
     "lastRun": 2211,
     "runs": 231
-  },
-  {
-    "name": "Two Snakes Fucking",
-    "lastRun": 2494,
-    "runs": 230
   },
   {
     "name": "Raper Of The Lost Tart",
@@ -573,13 +573,13 @@ var hashers = [
   },
   {
     "name": "Wing Nut",
-    "lastRun": 2494,
-    "runs": 217
+    "lastRun": 2496,
+    "runs": 219
   },
   {
     "name": "Hammer",
-    "lastRun": 2494,
-    "runs": 214
+    "lastRun": 2497,
+    "runs": 215
   },
   {
     "name": "Batman",
@@ -597,24 +597,24 @@ var hashers = [
     "runs": 214
   },
   {
-    "name": "Scrotum",
-    "lastRun": 2494,
-    "runs": 210
-  },
-  {
     "name": "Kermit The Frog",
-    "lastRun": 2493,
-    "runs": 210
+    "lastRun": 2497,
+    "runs": 213
   },
   {
     "name": "Social Distance",
-    "lastRun": 2494,
-    "runs": 209
+    "lastRun": 2497,
+    "runs": 212
+  },
+  {
+    "name": "Scrotum",
+    "lastRun": 2495,
+    "runs": 211
   },
   {
     "name": "Long John",
-    "lastRun": 2493,
-    "runs": 208
+    "lastRun": 2496,
+    "runs": 210
   },
   {
     "name": "Bleachy (RIP)",
@@ -667,14 +667,14 @@ var hashers = [
     "runs": 187
   },
   {
+    "name": "Titanic Dickhead",
+    "lastRun": 2497,
+    "runs": 187
+  },
+  {
     "name": "See More Stains (RIP)",
     "lastRun": 2218,
     "runs": 186
-  },
-  {
-    "name": "Titanic Dickhead",
-    "lastRun": 2491,
-    "runs": 184
   },
   {
     "name": "Nagging Bitch",
@@ -712,6 +712,11 @@ var hashers = [
     "runs": 171
   },
   {
+    "name": "Brain Dead",
+    "lastRun": 2497,
+    "runs": 171
+  },
+  {
     "name": "Hashibono",
     "lastRun": 2493,
     "runs": 170
@@ -727,23 +732,23 @@ var hashers = [
     "runs": 168
   },
   {
-    "name": "Brain Dead",
-    "lastRun": 2494,
-    "runs": 168
-  },
-  {
     "name": "Dodic Master",
     "lastRun": 2188,
     "runs": 166
   },
   {
-    "name": "Won Hung Lo",
-    "lastRun": 1946,
-    "runs": 164
+    "name": "Judge",
+    "lastRun": 2497,
+    "runs": 165
   },
   {
     "name": "Kuya Gay",
-    "lastRun": 2446,
+    "lastRun": 2497,
+    "runs": 165
+  },
+  {
+    "name": "Won Hung Lo",
+    "lastRun": 1946,
     "runs": 164
   },
   {
@@ -752,9 +757,9 @@ var hashers = [
     "runs": 163
   },
   {
-    "name": "Judge",
-    "lastRun": 2476,
-    "runs": 163
+    "name": "Saint Joe",
+    "lastRun": 2495,
+    "runs": 162
   },
   {
     "name": "Loony Tunes",
@@ -767,14 +772,9 @@ var hashers = [
     "runs": 161
   },
   {
-    "name": "Saint Joe",
-    "lastRun": 2472,
-    "runs": 161
-  },
-  {
     "name": "Samba LaBamba",
-    "lastRun": 2130,
-    "runs": 160
+    "lastRun": 2497,
+    "runs": 161
   },
   {
     "name": "Kudu",
@@ -782,14 +782,19 @@ var hashers = [
     "runs": 160
   },
   {
+    "name": "Yakitty Yak",
+    "lastRun": 2497,
+    "runs": 158
+  },
+  {
     "name": "Raging Cow",
     "lastRun": 2146,
     "runs": 157
   },
   {
-    "name": "Yakitty Yak",
-    "lastRun": 2494,
-    "runs": 156
+    "name": "Fugitive",
+    "lastRun": 2497,
+    "runs": 157
   },
   {
     "name": "Condom Man (RIP)",
@@ -804,11 +809,6 @@ var hashers = [
   {
     "name": "Boring Bastard (RIP)",
     "lastRun": 2170,
-    "runs": 154
-  },
-  {
-    "name": "Fugitive",
-    "lastRun": 2494,
     "runs": 154
   },
   {
@@ -892,13 +892,13 @@ var hashers = [
     "runs": 139
   },
   {
-    "name": "Lumber JackOff",
-    "lastRun": 2164,
-    "runs": 138
+    "name": "Soft Touch",
+    "lastRun": 2497,
+    "runs": 139
   },
   {
-    "name": "Soft Touch",
-    "lastRun": 2480,
+    "name": "Lumber JackOff",
+    "lastRun": 2164,
     "runs": 138
   },
   {
@@ -932,6 +932,11 @@ var hashers = [
     "runs": 136
   },
   {
+    "name": "Flugnuts",
+    "lastRun": 2497,
+    "runs": 135
+  },
+  {
     "name": "Run Forrest Run",
     "lastRun": 2116,
     "runs": 135
@@ -952,11 +957,6 @@ var hashers = [
     "runs": 132
   },
   {
-    "name": "Flugnuts",
-    "lastRun": 2494,
-    "runs": 132
-  },
-  {
     "name": "Blunt Kunt",
     "lastRun": 1989,
     "runs": 132
@@ -964,6 +964,11 @@ var hashers = [
   {
     "name": "Bingo (RIP)",
     "lastRun": 2202,
+    "runs": 131
+  },
+  {
+    "name": "Mariposa",
+    "lastRun": 2497,
     "runs": 131
   },
   {
@@ -975,11 +980,6 @@ var hashers = [
     "name": "Mango Muncher",
     "lastRun": 2037,
     "runs": 129
-  },
-  {
-    "name": "Mariposa",
-    "lastRun": 2494,
-    "runs": 128
   },
   {
     "name": "In The Wash",
@@ -1037,6 +1037,11 @@ var hashers = [
     "runs": 123
   },
   {
+    "name": "Chair Fucker",
+    "lastRun": 2496,
+    "runs": 123
+  },
+  {
     "name": "Whacko",
     "lastRun": 2103,
     "runs": 122
@@ -1057,6 +1062,11 @@ var hashers = [
     "runs": 122
   },
   {
+    "name": "Bouncer",
+    "lastRun": 2497,
+    "runs": 122
+  },
+  {
     "name": "Cherry Bridge Breaker (RIP)",
     "lastRun": 1961,
     "runs": 121
@@ -1064,11 +1074,6 @@ var hashers = [
   {
     "name": "Fishy Fingers",
     "lastRun": 2453,
-    "runs": 121
-  },
-  {
-    "name": "Chair Fucker",
-    "lastRun": 2491,
     "runs": 121
   },
   {
@@ -1087,11 +1092,6 @@ var hashers = [
     "runs": 119
   },
   {
-    "name": "Bouncer",
-    "lastRun": 2494,
-    "runs": 119
-  },
-  {
     "name": "Crazy Canadian Cunt (RIP)",
     "lastRun": 1784,
     "runs": 118
@@ -1107,13 +1107,13 @@ var hashers = [
     "runs": 114
   },
   {
-    "name": "Squidward",
-    "lastRun": 2458,
-    "runs": 113
+    "name": "Sunrise",
+    "lastRun": 2496,
+    "runs": 114
   },
   {
-    "name": "Sunrise",
-    "lastRun": 2494,
+    "name": "Squidward",
+    "lastRun": 2458,
     "runs": 113
   },
   {
@@ -1132,6 +1132,11 @@ var hashers = [
     "runs": 111
   },
   {
+    "name": "Kuripot Kunt",
+    "lastRun": 2496,
+    "runs": 111
+  },
+  {
     "name": "Hello Sailor",
     "lastRun": 1844,
     "runs": 110
@@ -1144,11 +1149,6 @@ var hashers = [
   {
     "name": "Sauerkraut (RIP)",
     "lastRun": 2354,
-    "runs": 110
-  },
-  {
-    "name": "Kuripot Kunt",
-    "lastRun": 2494,
     "runs": 110
   },
   {
@@ -1187,18 +1187,28 @@ var hashers = [
     "runs": 107
   },
   {
+    "name": "Coal Man",
+    "lastRun": 2497,
+    "runs": 104
+  },
+  {
     "name": "Bum Follower",
     "lastRun": 2429,
     "runs": 104
   },
   {
-    "name": "T.I.B.",
-    "lastRun": null,
-    "runs": 103
+    "name": "Careless Whisper",
+    "lastRun": 2496,
+    "runs": 104
   },
   {
-    "name": "Careless Whisper",
-    "lastRun": 2483,
+    "name": "Hash Witch",
+    "lastRun": 2497,
+    "runs": 104
+  },
+  {
+    "name": "T.I.B.",
+    "lastRun": null,
     "runs": 103
   },
   {
@@ -1214,11 +1224,6 @@ var hashers = [
   {
     "name": "Black and Dicker",
     "lastRun": 2043,
-    "runs": 102
-  },
-  {
-    "name": "Coal Man",
-    "lastRun": 2486,
     "runs": 102
   },
   {
@@ -1242,19 +1247,14 @@ var hashers = [
     "runs": 101
   },
   {
-    "name": "Hash Witch",
-    "lastRun": 2494,
-    "runs": 101
-  },
-  {
     "name": "Cinderella",
-    "lastRun": 2494,
-    "runs": 99
+    "lastRun": 2496,
+    "runs": 100
   },
   {
     "name": "Reefa",
-    "lastRun": 2476,
-    "runs": 98
+    "lastRun": 2497,
+    "runs": 99
   },
   {
     "name": "Jeffery Paine",
@@ -1317,13 +1317,23 @@ var hashers = [
     "runs": 91
   },
   {
+    "name": "Takbo",
+    "lastRun": 2495,
+    "runs": 90
+  },
+  {
     "name": "Weak Shaft",
     "lastRun": 1964,
     "runs": 89
   },
   {
-    "name": "Takbo",
-    "lastRun": 2491,
+    "name": "Deep Gash",
+    "lastRun": 2497,
+    "runs": 89
+  },
+  {
+    "name": "Hot Bum",
+    "lastRun": 2495,
     "runs": 89
   },
   {
@@ -1334,16 +1344,6 @@ var hashers = [
   {
     "name": "Deep Throat",
     "lastRun": 2346,
-    "runs": 88
-  },
-  {
-    "name": "Deep Gash",
-    "lastRun": 2485,
-    "runs": 88
-  },
-  {
-    "name": "Hot Bum",
-    "lastRun": 2494,
     "runs": 88
   },
   {
@@ -1452,13 +1452,18 @@ var hashers = [
     "runs": 79
   },
   {
+    "name": "Crack Driller",
+    "lastRun": 2497,
+    "runs": 79
+  },
+  {
     "name": "Pancake",
     "lastRun": 2203,
     "runs": 78
   },
   {
-    "name": "Crack Driller",
-    "lastRun": 2494,
+    "name": "Lost Soles",
+    "lastRun": 2497,
     "runs": 78
   },
   {
@@ -1502,8 +1507,8 @@ var hashers = [
     "runs": 75
   },
   {
-    "name": "Lost Soles",
-    "lastRun": 2494,
+    "name": "Cum on My Back",
+    "lastRun": 2497,
     "runs": 75
   },
   {
@@ -1547,11 +1552,6 @@ var hashers = [
     "runs": 73
   },
   {
-    "name": "Cum on My Back",
-    "lastRun": 2494,
-    "runs": 73
-  },
-  {
     "name": "Fuckawallaby",
     "lastRun": 2045,
     "runs": 72
@@ -1574,6 +1574,11 @@ var hashers = [
   {
     "name": "St Pauli Girl Pumper",
     "lastRun": 2089,
+    "runs": 71
+  },
+  {
+    "name": "Hit and Run",
+    "lastRun": 2497,
     "runs": 71
   },
   {
@@ -1604,11 +1609,6 @@ var hashers = [
   {
     "name": "Superglue",
     "lastRun": 2122,
-    "runs": 70
-  },
-  {
-    "name": "Hit and Run",
-    "lastRun": 2433,
     "runs": 70
   },
   {
@@ -1727,6 +1727,16 @@ var hashers = [
     "runs": 65
   },
   {
+    "name": "Big Gulp",
+    "lastRun": 2497,
+    "runs": 65
+  },
+  {
+    "name": "Bilge Pump",
+    "lastRun": 2496,
+    "runs": 65
+  },
+  {
     "name": "Donkey Dick",
     "lastRun": null,
     "runs": 64
@@ -1747,11 +1757,6 @@ var hashers = [
     "runs": 64
   },
   {
-    "name": "Bilge Pump",
-    "lastRun": 2494,
-    "runs": 64
-  },
-  {
     "name": "Chief Tucker Fucker",
     "lastRun": 2046,
     "runs": 63
@@ -1759,11 +1764,6 @@ var hashers = [
   {
     "name": "Virgin Mary",
     "lastRun": 1916,
-    "runs": 63
-  },
-  {
-    "name": "Big Gulp",
-    "lastRun": 2476,
     "runs": 63
   },
   {
@@ -1862,6 +1862,16 @@ var hashers = [
     "runs": 59
   },
   {
+    "name": "Ripper",
+    "lastRun": 2497,
+    "runs": 59
+  },
+  {
+    "name": "Shredder (Kuya Gay)",
+    "lastRun": 2497,
+    "runs": 59
+  },
+  {
     "name": "Mad Cow",
     "lastRun": null,
     "runs": 58
@@ -1884,16 +1894,6 @@ var hashers = [
   {
     "name": "T-Back",
     "lastRun": 1828,
-    "runs": 58
-  },
-  {
-    "name": "Ripper",
-    "lastRun": 2433,
-    "runs": 58
-  },
-  {
-    "name": "Shredder (Kuya Gay)",
-    "lastRun": 2406,
     "runs": 58
   },
   {
@@ -1997,6 +1997,11 @@ var hashers = [
     "runs": 53
   },
   {
+    "name": "Shit Retainer",
+    "lastRun": 2495,
+    "runs": 53
+  },
+  {
     "name": "Rumour Monger",
     "lastRun": 1854,
     "runs": 52
@@ -2004,11 +2009,6 @@ var hashers = [
   {
     "name": "E.T.",
     "lastRun": 2473,
-    "runs": 52
-  },
-  {
-    "name": "Shit Retainer",
-    "lastRun": 2493,
     "runs": 52
   },
   {
@@ -2022,13 +2022,13 @@ var hashers = [
     "runs": 51
   },
   {
-    "name": "Pink Vibrations",
-    "lastRun": 2493,
-    "runs": 50
+    "name": "Cum on my Tits",
+    "lastRun": 2496,
+    "runs": 51
   },
   {
-    "name": "Cum on my Tits",
-    "lastRun": 2440,
+    "name": "Pink Vibrations",
+    "lastRun": 2493,
     "runs": 50
   },
   {
@@ -2054,6 +2054,11 @@ var hashers = [
   {
     "name": "Never Enough",
     "lastRun": 2130,
+    "runs": 48
+  },
+  {
+    "name": "Clog Wog",
+    "lastRun": 2497,
     "runs": 48
   },
   {
@@ -2109,11 +2114,6 @@ var hashers = [
   {
     "name": "Joy Joy (induces)",
     "lastRun": 2067,
-    "runs": 46
-  },
-  {
-    "name": "Clog Wog",
-    "lastRun": 2493,
     "runs": 46
   },
   {
@@ -2177,6 +2177,11 @@ var hashers = [
     "runs": 43
   },
   {
+    "name": "Rubber Tits",
+    "lastRun": 2495,
+    "runs": 43
+  },
+  {
     "name": "Michael Keehn",
     "lastRun": 2491,
     "runs": 43
@@ -2214,11 +2219,6 @@ var hashers = [
   {
     "name": "Piss Weak (RIP)",
     "lastRun": 2146,
-    "runs": 42
-  },
-  {
-    "name": "Rubber Tits",
-    "lastRun": 2494,
     "runs": 42
   },
   {
@@ -2272,6 +2272,11 @@ var hashers = [
     "runs": 40
   },
   {
+    "name": "Dancing Queen",
+    "lastRun": 2497,
+    "runs": 40
+  },
+  {
     "name": "Sugar Puff",
     "lastRun": 2168,
     "runs": 40
@@ -2307,13 +2312,13 @@ var hashers = [
     "runs": 39
   },
   {
-    "name": "Dancing Queen",
-    "lastRun": 2493,
+    "name": "Marie Nicholls",
+    "lastRun": 2488,
     "runs": 39
   },
   {
-    "name": "Marie Nicholls",
-    "lastRun": 2488,
+    "name": "Fish Fingers",
+    "lastRun": 2496,
     "runs": 39
   },
   {
@@ -2372,8 +2377,8 @@ var hashers = [
     "runs": 38
   },
   {
-    "name": "Fish Fingers",
-    "lastRun": 2493,
+    "name": "I choked Linda Lovelace",
+    "lastRun": 2497,
     "runs": 38
   },
   {
@@ -2404,6 +2409,11 @@ var hashers = [
   {
     "name": "Jerame Gonzaga",
     "lastRun": 2288,
+    "runs": 37
+  },
+  {
+    "name": "Minja Turtle",
+    "lastRun": 2497,
     "runs": 37
   },
   {
@@ -2454,16 +2464,6 @@ var hashers = [
   {
     "name": "Mio Sakaguchi",
     "lastRun": 2269,
-    "runs": 35
-  },
-  {
-    "name": "Minja Turtle",
-    "lastRun": 2491,
-    "runs": 35
-  },
-  {
-    "name": "I choked Linda Lovelace",
-    "lastRun": 2494,
     "runs": 35
   },
   {
@@ -2522,6 +2522,11 @@ var hashers = [
     "runs": 34
   },
   {
+    "name": "Rona Beltran",
+    "lastRun": 2495,
+    "runs": 34
+  },
+  {
     "name": "Angel Gonzales",
     "lastRun": 2421,
     "runs": 34
@@ -2567,8 +2572,13 @@ var hashers = [
     "runs": 33
   },
   {
-    "name": "Rona Beltran",
-    "lastRun": 2468,
+    "name": "Sausage Head",
+    "lastRun": 2495,
+    "runs": 33
+  },
+  {
+    "name": "Mountain Goat",
+    "lastRun": 2497,
     "runs": 33
   },
   {
@@ -2599,11 +2609,6 @@ var hashers = [
   {
     "name": "Jake Lamb",
     "lastRun": 2353,
-    "runs": 32
-  },
-  {
-    "name": "Sausage Head",
-    "lastRun": 2491,
     "runs": 32
   },
   {
@@ -2647,8 +2652,8 @@ var hashers = [
     "runs": 31
   },
   {
-    "name": "Mountain Goat",
-    "lastRun": 2494,
+    "name": "Try Me",
+    "lastRun": 2497,
     "runs": 31
   },
   {
@@ -2707,11 +2712,6 @@ var hashers = [
     "runs": 30
   },
   {
-    "name": "Try Me",
-    "lastRun": 2493,
-    "runs": 30
-  },
-  {
     "name": "Beat It",
     "lastRun": null,
     "runs": 29
@@ -2724,6 +2724,11 @@ var hashers = [
   {
     "name": "Carina Trick",
     "lastRun": 1790,
+    "runs": 29
+  },
+  {
+    "name": "Pain in the Ass",
+    "lastRun": 2497,
     "runs": 29
   },
   {
@@ -2742,6 +2747,11 @@ var hashers = [
     "runs": 29
   },
   {
+    "name": "Stelzig Gerhard",
+    "lastRun": 2497,
+    "runs": 29
+  },
+  {
     "name": "On and Off",
     "lastRun": 2489,
     "runs": 29
@@ -2749,6 +2759,11 @@ var hashers = [
   {
     "name": "Behind the Bush",
     "lastRun": 2484,
+    "runs": 29
+  },
+  {
+    "name": "Palawan",
+    "lastRun": 2496,
     "runs": 29
   },
   {
@@ -2792,11 +2807,6 @@ var hashers = [
     "runs": 28
   },
   {
-    "name": "Pain in the Ass",
-    "lastRun": 2492,
-    "runs": 28
-  },
-  {
     "name": "Slug",
     "lastRun": 2488,
     "runs": 28
@@ -2834,6 +2844,11 @@ var hashers = [
   {
     "name": "Mirasol Pion",
     "lastRun": 2461,
+    "runs": 28
+  },
+  {
+    "name": "Virgin Hoarder",
+    "lastRun": 2497,
     "runs": 28
   },
   {
@@ -2882,13 +2897,13 @@ var hashers = [
     "runs": 27
   },
   {
-    "name": "Stelzig Gerhard",
-    "lastRun": 2444,
+    "name": "Hawkeye",
+    "lastRun": 2460,
     "runs": 27
   },
   {
-    "name": "Hawkeye",
-    "lastRun": 2460,
+    "name": "Ferocious Fart",
+    "lastRun": 2497,
     "runs": 27
   },
   {
@@ -2904,11 +2919,6 @@ var hashers = [
   {
     "name": "Chief Tenderfoot",
     "lastRun": 2494,
-    "runs": 27
-  },
-  {
-    "name": "Palawan",
-    "lastRun": 2493,
     "runs": 27
   },
   {
@@ -2967,18 +2977,8 @@ var hashers = [
     "runs": 26
   },
   {
-    "name": "Ferocious Fart",
-    "lastRun": 2489,
-    "runs": 26
-  },
-  {
     "name": "Bratwurst",
     "lastRun": 2352,
-    "runs": 26
-  },
-  {
-    "name": "Virgin Hoarder",
-    "lastRun": 2492,
     "runs": 26
   },
   {
@@ -3034,6 +3034,11 @@ var hashers = [
   {
     "name": "Maribeth Eichmann",
     "lastRun": 2260,
+    "runs": 25
+  },
+  {
+    "name": "Jeramae Taneo",
+    "lastRun": 2497,
     "runs": 25
   },
   {
@@ -3162,11 +3167,6 @@ var hashers = [
     "runs": 23
   },
   {
-    "name": "Jeramae Taneo",
-    "lastRun": 2494,
-    "runs": 23
-  },
-  {
     "name": "Daniel Rumbold",
     "lastRun": 2471,
     "runs": 23
@@ -3174,6 +3174,16 @@ var hashers = [
   {
     "name": "Smelling the bush",
     "lastRun": 2484,
+    "runs": 23
+  },
+  {
+    "name": "HughieeeeBllllaaaghrr",
+    "lastRun": 2496,
+    "runs": 23
+  },
+  {
+    "name": "Three More Rounds",
+    "lastRun": 2496,
     "runs": 23
   },
   {
@@ -3227,16 +3237,6 @@ var hashers = [
     "runs": 22
   },
   {
-    "name": "HughieeeeBllllaaaghrr",
-    "lastRun": 2494,
-    "runs": 22
-  },
-  {
-    "name": "Three More Rounds",
-    "lastRun": 2492,
-    "runs": 22
-  },
-  {
     "name": "Back To Front",
     "lastRun": null,
     "runs": 21
@@ -3249,6 +3249,11 @@ var hashers = [
   {
     "name": "Cervix",
     "lastRun": null,
+    "runs": 21
+  },
+  {
+    "name": "Jake The Peg",
+    "lastRun": 2496,
     "runs": 21
   },
   {
@@ -3432,11 +3437,6 @@ var hashers = [
     "runs": 19
   },
   {
-    "name": "Jake The Peg",
-    "lastRun": 2494,
-    "runs": 19
-  },
-  {
     "name": "Rose (Induces)",
     "lastRun": 1964,
     "runs": 19
@@ -3479,6 +3479,11 @@ var hashers = [
   {
     "name": "Butt Queen",
     "lastRun": 2387,
+    "runs": 19
+  },
+  {
+    "name": "Jomarie Taneo",
+    "lastRun": 2496,
     "runs": 19
   },
   {
@@ -3527,6 +3532,11 @@ var hashers = [
     "runs": 18
   },
   {
+    "name": "Black Rat",
+    "lastRun": 2495,
+    "runs": 18
+  },
+  {
     "name": "Ethan Boucher",
     "lastRun": 2450,
     "runs": 18
@@ -3544,11 +3554,6 @@ var hashers = [
   {
     "name": "Tinderella",
     "lastRun": 2457,
-    "runs": 18
-  },
-  {
-    "name": "Jomarie Taneo",
-    "lastRun": 2305,
     "runs": 18
   },
   {
@@ -3629,11 +3634,6 @@ var hashers = [
   {
     "name": "Boom Boom Moses Junior",
     "lastRun": 2206,
-    "runs": 17
-  },
-  {
-    "name": "Black Rat",
-    "lastRun": 2494,
     "runs": 17
   },
   {
@@ -3762,6 +3762,11 @@ var hashers = [
     "runs": 16
   },
   {
+    "name": "No Cure",
+    "lastRun": 2496,
+    "runs": 16
+  },
+  {
     "name": "Valentine Fuckup",
     "lastRun": 2169,
     "runs": 16
@@ -3822,6 +3827,11 @@ var hashers = [
     "runs": 15
   },
   {
+    "name": "Evan Nygard",
+    "lastRun": 2495,
+    "runs": 15
+  },
+  {
     "name": "Giraffe",
     "lastRun": 1824,
     "runs": 15
@@ -3862,8 +3872,8 @@ var hashers = [
     "runs": 15
   },
   {
-    "name": "No Cure",
-    "lastRun": 2304,
+    "name": "Wanker",
+    "lastRun": 2497,
     "runs": 15
   },
   {
@@ -3902,6 +3912,11 @@ var hashers = [
     "runs": 15
   },
   {
+    "name": "Cock Whisperer",
+    "lastRun": 2497,
+    "runs": 15
+  },
+  {
     "name": "Eric Jackson",
     "lastRun": 1680,
     "runs": 14
@@ -3924,11 +3939,6 @@ var hashers = [
   {
     "name": "Road Kill",
     "lastRun": 2120,
-    "runs": 14
-  },
-  {
-    "name": "Evan Nygard",
-    "lastRun": 2477,
     "runs": 14
   },
   {
@@ -4007,11 +4017,6 @@ var hashers = [
     "runs": 14
   },
   {
-    "name": "Wanker",
-    "lastRun": 2487,
-    "runs": 14
-  },
-  {
     "name": "Jolly Beans (don't use)",
     "lastRun": 2121,
     "runs": 14
@@ -4067,8 +4072,18 @@ var hashers = [
     "runs": 14
   },
   {
-    "name": "Cock Whisperer",
-    "lastRun": 2489,
+    "name": "Irina Tsygancov",
+    "lastRun": 2495,
+    "runs": 14
+  },
+  {
+    "name": "Andrei Tsygancov",
+    "lastRun": 2495,
+    "runs": 14
+  },
+  {
+    "name": "Lyca (Soggy Butt)",
+    "lastRun": 2496,
     "runs": 14
   },
   {
@@ -4207,23 +4222,13 @@ var hashers = [
     "runs": 13
   },
   {
-    "name": "Irina Tsygancov",
-    "lastRun": 2490,
-    "runs": 13
-  },
-  {
-    "name": "Andrei Tsygancov",
-    "lastRun": 2490,
+    "name": "Kirill Tsygancov",
+    "lastRun": 2495,
     "runs": 13
   },
   {
     "name": "Dandrei",
     "lastRun": 2491,
-    "runs": 13
-  },
-  {
-    "name": "Lyca (Soggy Butt)",
-    "lastRun": 2490,
     "runs": 13
   },
   {
@@ -4427,8 +4432,8 @@ var hashers = [
     "runs": 12
   },
   {
-    "name": "Kirill Tsygancov",
-    "lastRun": 2490,
+    "name": "Andrei Tsygancov jr.",
+    "lastRun": 2495,
     "runs": 12
   },
   {
@@ -4627,18 +4632,28 @@ var hashers = [
     "runs": 11
   },
   {
+    "name": "Soggy Butt Child",
+    "lastRun": 2497,
+    "runs": 11
+  },
+  {
     "name": "Clam in can",
     "lastRun": 2384,
     "runs": 11
   },
   {
-    "name": "Andrei Tsygancov jr.",
-    "lastRun": 2490,
+    "name": "Marissa",
+    "lastRun": 2496,
     "runs": 11
   },
   {
     "name": "Untouchable",
     "lastRun": 2488,
+    "runs": 11
+  },
+  {
+    "name": "Stewart Green",
+    "lastRun": 2497,
     "runs": 11
   },
   {
@@ -4857,8 +4872,13 @@ var hashers = [
     "runs": 10
   },
   {
-    "name": "Marissa",
-    "lastRun": 2493,
+    "name": "Angel Rose Napa",
+    "lastRun": 2496,
+    "runs": 10
+  },
+  {
+    "name": "Victor Hoodicoff",
+    "lastRun": 2497,
     "runs": 10
   },
   {
