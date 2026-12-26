@@ -234,14 +234,6 @@ var RUNS = [
     "hare": "Facilitator & Brain Dead"
   },
   {
-    "hash": "Angeles Hash",
-    "number": "3000",
-    "date": "01/01/2027",
-    "location": "test",
-    "remarks": "test",
-    "hare": "test"
-  },
-  {
     "hash": "Beach Hash",
     "number": "461",
     "date": "24/05/2025",
