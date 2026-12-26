@@ -188,7 +188,7 @@ function poly(g){
   return[...quad([0,0],[42,58],[100,100]),[100,0]];
 }
 const wall=g=>g.length==4?[]:g.length==3?[quad([100,100],[50,52],[0,100])]:g.length==1?[quad([0,0],[50,58],[100,0]).map(p=>rot(p,g[0]))]:g[1]-g[0]==2?[quad([0,0],[32,50],[0,100]),quad([100,100],[68,50],[100,0])]:[quad([0,0],[42,58],[100,100])];
-const spot=(t,i,r)=>{const s=TYPES[t].segs[i];return s.ty=='M'?[86,52]:rot(s.pos,r)};
+const spot=(t,i,r)=>{const s=TYPES[t].segs[i];return s.ty=='M'?(TYPES[t].b.length?rot([50,14],r+TYPES[t].b[0][0]+2&3):[86,52]):rot(s.pos,r)};
 const inside=(p,q)=>{let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const a=q[i],b=q[j];if((a[1]>p[1])!=(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 const N=40,C=100/N;
 for(const t of TYPES){
