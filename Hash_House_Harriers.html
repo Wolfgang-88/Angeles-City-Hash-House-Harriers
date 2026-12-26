@@ -26,6 +26,7 @@ button:hover{background:#275c66}button:disabled{opacity:.42;cursor:default}
 header{display:flex;align-items:center;gap:8px 14px;padding:8px 14px;background:var(--panel);flex-wrap:wrap}
 header h1{font-size:32px;margin-right:auto}
 #home{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid #5cff4a;border-radius:8px;background:#5cff4a;color:#06240a;font-weight:700;text-decoration:none;white-space:nowrap;touch-action:manipulation}#home:hover{background:#8dff80}
+#full{display:inline-flex;align-items:center;justify-content:center}#full[hidden]{display:none}#full svg{width:1.35em;height:1.35em;display:block;flex:none}
 #score{display:flex;gap:6px;flex:0 1 auto}
 #score div{display:grid;grid-template-columns:auto 1fr;column-gap:7px;align-items:center;padding:3px 10px 3px 6px;border-radius:8px;border:2px solid transparent;line-height:1.15}
 #score .on{border-color:var(--gold);background:#1d4a53}
@@ -37,7 +38,7 @@ header h1{font-size:32px;margin-right:auto}
 @media(max-width:480px){#score svg{width:14px;height:20px;grid-row:1}#score b,#score small{grid-column:1/-1}#score b{font-size:14px}}
 </style>
 <header><h1>Hash House Harriers</h1><div id="score"></div>
-<button id="undo" title="Take back the last turn">Undo</button><button id="menu">Menu</button><a id="home" href="index.html">Back to Homepage</a></header>
+<button id="undo" title="Take back the last turn">Undo</button><button id="menu">Menu</button><button id="full" aria-label="Full screen" title="Full screen" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="fullp" d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"/></svg></button><a id="home" href="index.html">Back to Homepage</a></header>
 
 <style>
 main{flex:1;position:relative;overflow:hidden}
@@ -118,7 +119,7 @@ header button,#home{min-height:50px;font-size:17px;padding:0 10px}#home{white-sp
 /* Handy: alle Größen hängen an --u (ein Bruchteil des Bildschirms), damit die Schrift auch bei "Desktop-Website" groß bleibt */
 @media (orientation:portrait) and (max-width:620px),(orientation:portrait) and (pointer:coarse) and (max-aspect-ratio:7/10){
 :root{--u:min(1vw,.56vh)}
-header{gap:calc(1.6*var(--u));padding:calc(1.6*var(--u));display:grid;grid-template-columns:auto auto minmax(0,1fr)}header h1{display:none}
+header{gap:calc(1.6*var(--u));padding:calc(1.6*var(--u));display:grid;grid-template-columns:auto auto auto minmax(0,1fr)}header h1{display:none}#full[hidden]+#home{grid-column:span 2}
 header button,#home{flex:1 1 auto;min-height:calc(14.5*var(--u));padding:0 calc(1.4*var(--u));font-size:calc(6.3*var(--u));line-height:1;border-radius:calc(3*var(--u))}
 #home{white-space:normal;text-align:center;font-size:calc(6*var(--u))}
 #score{order:3;grid-column:1/-1;width:100%;gap:calc(1.6*var(--u))}
@@ -476,7 +477,17 @@ $('play').onclick=()=>{const ps=[];for(let i=0;i<2;i++)ps.push({name:$('nm'+i).v
 $('cont').onclick=()=>resume(load());
 $('start').oncancel=e=>e.preventDefault();
 // "Back to Homepage" auch bei offenem Dialog anklickbar (Dialoge sperren sonst die Kopfzeile)
-document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target!==d)return;const hit=q=>{const r=q.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};if(!hit(d)&&hit($('home')))location.href=$('home').href}));
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target!==d)return;const hit=q=>{const r=q.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};if(hit(d))return;if(hit($('home')))location.href=$('home').href;else if(!$('full').hidden&&hit($('full')))full()}));
+// Vollbild: blendet Adress- und Fußleiste des Browsers aus (iPhone kann das nicht, dort bleibt der Knopf verborgen)
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,root=document.documentElement;
+let autoFs=matchMedia('(pointer:coarse) and (hover:none)').matches;
+async function full(quiet){autoFs=false;try{if(fsEl())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else await(root.requestFullscreen||root.webkitRequestFullscreen).call(root,{navigationUI:'hide'})}catch{if(quiet!==true)say('Full screen is not available here.')}}
+$('full').hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled);$('full').onclick=full;
+// Handy: Vollbild beim ersten Tippen (ohne Tippen verbieten es die Browser); Eingabefelder ausgenommen, damit Tastatur und Auswahl offen bleiben
+document.addEventListener('click',e=>{if(autoFs&&!$('full').hidden&&!fsEl()&&!e.target.closest('input,select,label,#home'))full(true)});
+const fsUi=()=>{const on=!!fsEl(),t=on?'Exit full screen':'Full screen';$('full').title=t;$('full').setAttribute('aria-label',t);$('fullp').setAttribute('d',on?'M11 4v5h5M11 9l6-6M4 11h5v5M9 11l-6 6':'M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6');
+  document.querySelectorAll('dialog[open]').forEach(d=>{const y=d.scrollTop;d.close();d.showModal();d.scrollTop=y})}; // offene Fenster wieder nach vorn holen
+document.addEventListener('fullscreenchange',fsUi);document.addEventListener('webkitfullscreenchange',fsUi);
 $('rules0').onclick=$('rules1').onclick=()=>$('rules').showModal();
 document.querySelectorAll('.x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('menu').onclick=()=>{const n={};let any=0;G.deck.forEach(t=>n[t]=(n[t]||0)+1);$('rest').replaceChildren(...Object.keys(n).map(t=>{const d=document.createElement('div'),c=document.createElement('canvas');c.width=c.height=150;c.getContext('2d').drawImage(art(+t,0,1),0,0,150,150);const no=!spots(G.b,+t).length;if(no){d.className='no';any=1}d.append(c,n[t]+'×');return d}));$('restn').textContent=any?'Tiles with a red cross fit nowhere at the moment.':'';$('pause').showModal()};
