@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" class="auth-wait">
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="ACH3.ico" sizes="any">
@@ -12,7 +12,6 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
-<script>try{if(sessionStorage.getItem("achhh_member")===null){location.replace("index.html");}}catch(e){}</script>
 </head>
 <body>
 <div class="wrap">
@@ -40,7 +39,7 @@
     <li>Den Code einfügen und ein <strong>neues Webmaster-Passwort</strong> festlegen. Mit diesem Passwort wird der Code verschlüsselt.
       <ul style="margin-top:8px">
         <li>Mindestens 12 Zeichen, am besten ein Satz aus mehreren Wörtern.</li>
-        <li><strong>Nicht</strong> das Log-In-Passwort und kein Passwort aus pw.js – die sind öffentlich lesbar.</li>
+        <li><strong>Kein</strong> Passwort, das früher in pw.js stand – die gelten als öffentlich bekannt.</li>
       </ul>
       <form class="form" id="setupForm" style="margin-top:10px" autocomplete="off">
         <label for="token">GitHub-Zugangscode</label>
@@ -55,7 +54,7 @@
       <button class="btn" type="button" id="saveLocal" style="margin-top:10px">github-config.js speichern</button></li>
   </ol>
   <h3 style="margin-top:22px">Moderator-Zugang</h3>
-  <p>Moderatoren (in pw.js mit <em>moderator: true</em>) speichern ihre Einträge direkt in die run.js auf GitHub. Dafür wird der Zugangscode zusätzlich mit einem <strong>Moderator-Passwort</strong> verschlüsselt, das der Webmaster hier festlegt und den Moderatoren mitteilt. Das Webmaster-Passwort bleibt geheim.</p>
+  <p>Moderatoren (in Clerk mit <em>"role": "moderator"</em>) speichern ihre Einträge direkt in die run.js auf GitHub. Dafür wird der Zugangscode zusätzlich mit einem <strong>Moderator-Passwort</strong> verschlüsselt, das der Webmaster hier festlegt und den Moderatoren mitteilt. Das Webmaster-Passwort bleibt geheim.</p>
   <p class="status" id="modStatus" style="margin-top:10px"></p>
   <form class="form" id="modForm" style="margin-top:10px" autocomplete="off">
     <div id="wmPwRow"><label for="wmpw">Webmaster-Passwort</label>
@@ -66,7 +65,7 @@
     <input id="mp2" type="password" autocomplete="new-password">
     <div class="actions" style="margin-top:12px"><button class="btn ghost danger-ghost" type="button" id="modDel" hidden>Moderator-Zugang entfernen</button><button class="btn" type="submit" id="modGo">Moderator-Passwort speichern</button></div>
   </form>
-  <p style="margin-top:8px">Mindestens 12 Zeichen, nicht gleich dem Webmaster-Passwort und kein Passwort aus pw.js. Wird oben GitHub neu eingerichtet, muss auch das Moderator-Passwort neu gespeichert werden. Soll ein Moderator nicht mehr veröffentlichen können: ein neues Moderator-Passwort festlegen oder den Zugang entfernen.</p>
+  <p style="margin-top:8px">Mindestens 12 Zeichen, nicht gleich dem Webmaster-Passwort und kein Passwort, das früher in pw.js stand. Damit die Moderatoren es nicht eintippen müssen, kann es in Clerk bei jedem Moderator als <em>"moderatorPassword"</em> eingetragen werden. Wird oben GitHub neu eingerichtet, muss auch das Moderator-Passwort neu gespeichert werden. Soll ein Moderator nicht mehr veröffentlichen können: ein neues Moderator-Passwort festlegen oder den Zugang entfernen.</p>
   <p id="modErr" role="alert" style="color:#8a2a1a;margin-top:12px"></p>
   <p style="margin-top:12px">Der Code steht nur verschlüsselt auf der Website. Ohne das Webmaster-Passwort ist er nutzlos. Das Passwort nirgends aufschreiben, wo andere es sehen. Wird es doch bekannt: Zugangscode bei GitHub löschen (Settings → Developer settings → Personal access tokens) und hier neu einrichten.</p>
   <p id="err" role="alert" style="color:#8a2a1a;margin-top:12px"></p>
@@ -75,6 +74,9 @@
 </main>
 <footer>Angeles City Hash House Harriers<br><span class="webmaster">Contact us at:&nbsp;&nbsp;&nbsp;<a href="mailto:AngelesCityH3@gmail.com">AngelesCityH3@gmail.com</a></span><br><span class="webmaster">Webmaster © 2026 Wolfgang (Bilge Pump)&nbsp;&nbsp;&nbsp;Email: <a href="mailto:tuloy@ymail.com">tuloy@ymail.com</a></span></footer>
 </div>
+<script src="clerk-config.js"></script>
+<script src="clerk-auth.js"></script>
+<script>AUTH.protect(['webmaster']);</script>
 <!-- always fresh, so a new setup takes effect right away -->
 <script>document.write('<script src="github-config.js?t=' + Date.now() + '"><\/script>');</script>
 <script>document.write('<script src="github.js?t=' + Date.now() + '"><\/script>');</script>
@@ -108,8 +110,6 @@
     if (!t) { $('err').textContent = 'Bitte zuerst den Code von GitHub einfügen.'; return; }
     if (p1.length < 12) { $('err').textContent = 'Das Webmaster-Passwort muss mindestens 12 Zeichen lang sein.'; return; }
     if (p1 !== p2) { $('err').textContent = 'Die beiden Passwörter stimmen nicht überein.'; return; }
-    var weak = (typeof MEMBERS !== 'undefined' ? MEMBERS : []).some(function (m) { return m.password === p1; });
-    if (weak) { $('err').textContent = 'Dieses Passwort steht in pw.js und ist damit öffentlich. Bitte ein anderes wählen.'; return; }
     $('go').disabled = true;
     try {
       $('err').textContent = 'Prüfe und speichere …';
@@ -135,10 +135,8 @@
   }
   showMod();
   function isWebmaster() {
-    var who = ''; try { who = sessionStorage.getItem('achhh_member') || ''; } catch (e) {}
-    return (typeof MEMBERS !== 'undefined' ? MEMBERS : []).some(function (m) {
-      return m.webmaster && m.name.toLowerCase() === who.toLowerCase();
-    });
+    var m = AUTH.member();
+    return !!m && m.role === 'webmaster';
   }
   async function unlockForMod() {
     if (GITHUB.unlocked()) return;
@@ -155,8 +153,6 @@
     if (m1.length < 12) { e1.textContent = 'Das Moderator-Passwort muss mindestens 12 Zeichen lang sein.'; return; }
     if (m1 !== m2) { e1.textContent = 'Die beiden Moderator-Passwörter stimmen nicht überein.'; return; }
     if (m1 === $('wmpw').value) { e1.textContent = 'Das Moderator-Passwort darf nicht das Webmaster-Passwort sein.'; return; }
-    var weak = (typeof MEMBERS !== 'undefined' ? MEMBERS : []).some(function (m) { return m.password === m1; });
-    if (weak) { e1.textContent = 'Dieses Passwort steht in pw.js und ist damit öffentlich. Bitte ein anderes wählen.'; return; }
     $('modGo').disabled = true;
     try {
       e1.textContent = 'Prüfe und speichere …';
@@ -203,9 +199,5 @@
   });
 })();
 </script>
-<!-- pw.js (Mitgliederliste) kommt aus der db, nicht aus dem Repository -->
-<script src="db-config.js"></script>
-<script src="db.js"></script>
-<script src="pw-loader.js"></script>
 </body>
 </html>

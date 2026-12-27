@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="auth-wait">
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="ACH3.ico" sizes="any">
@@ -12,7 +12,6 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
-<script>try{if(sessionStorage.getItem("achhh_member")===null){location.replace("index.html");}}catch(e){}</script>
 
 <style>
 /* Event editor (between Hare list and Moderator) */
@@ -52,7 +51,7 @@
       <li><a href="song.html">Hash Songs</a></li>
       <li><a href="Hash_House_Harriers.html">Hash Game</a></li>
       <li><a href="about.html">About</a></li>
-      <li><a href="pw.html" class="login">Log In</a></li>
+      <li><a href="index.html" class="logout">Log Out</a></li>
     </ul>
   </nav>
 </header>
@@ -167,17 +166,19 @@
 </div>
 <!-- run.js always fresh (never from cache), so new runs show up right away -->
 <script>document.write('<script src="run.js?t=' + Date.now() + '"><\/script>');</script>
-<script src="login.js"></script>
 <script src="db-config.js"></script>
 <script src="db.js"></script>
-<!-- pw.js (Mitgliederliste) kommt aus der db, nicht aus dem Repository -->
-<script src="pw-loader.js"></script>
+<!-- Log In with Clerk: name and role of the user -->
+<script src="clerk-config.js"></script>
+<script src="clerk-auth.js"></script>
 <script>document.write('<script src="github-config.js?t=' + Date.now() + '"><\/script>');</script>
 <script>document.write('<script src="github.js?t=' + Date.now() + '"><\/script>');</script>
 <!-- eingabe.js always fresh too, so changes to the form take effect right away.
-     Started only after pw.js has been loaded from db (needs MEMBERS). -->
+     Started only after the log in has been checked (needs MEMBER). -->
 <script>
-PW_READY.then(function () {
+var MEMBER = null;
+AUTH.protect().then(function (m) {
+  MEMBER = m;
   var s = document.createElement('script');
   s.src = 'eingabe.js?t=' + Date.now();
   document.body.appendChild(s);

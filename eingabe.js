@@ -1,10 +1,10 @@
 // Add Run form
 // - Members: the entry is sent to the webmaster's db (db.js)
-// - Webmaster (webmaster: true in pw.js): saves directly to run.js and can
+// - Webmaster ("role": "webmaster" in Clerk): saves directly to run.js and can
 //   import the entries sent by members ("Einträge übernehmen")
-// - Moderator (moderator: true in pw.js): like the webmaster, saves and imports
+// - Moderator ("role": "moderator" in Clerk): like the webmaster, saves and imports
 //   directly into run.js on GitHub (moderator password, set up by the webmaster
-//   on github-setup.html; if MODERATOR_PASSWORD is set in pw.js it unlocks
+//   on github-setup.html; if "moderatorPassword" (webmaster: "webmasterPassword") is set in Clerk it unlocks
 //   automatically) – but without "Set up GitHub" / "Set up db"
 // - Only upcoming runs can be added, changed or deleted – past runs are locked
 // - Hasher list (Webmaster only): a new ACH3_Webpage.js is uploaded to GitHub with the same access code.
@@ -15,15 +15,12 @@
   var err = document.getElementById('err');
   var $ = function (id) { return document.getElementById(id); };
 
-  var who = '';
-  try { who = sessionStorage.getItem('achhh_member') || ''; } catch (e) {}
+  // Logged-in user from Clerk (clerk-auth.js), set in eingabe.html before this file is loaded
+  var who = MEMBER.name;
   if (who) $('hello').textContent = 'Logged in as ' + who;
 
-  var me = (typeof MEMBERS !== 'undefined' ? MEMBERS : []).filter(function (m) {
-    return m.name.toLowerCase() === who.toLowerCase();
-  })[0] || null;
-  var isWebmaster = !!(me && me.webmaster);
-  var isModerator = !isWebmaster && !!(me && me.moderator);
+  var isWebmaster = MEMBER.role === 'webmaster';
+  var isModerator = MEMBER.role === 'moderator';
   var canPublish = isWebmaster || isModerator;   // saves directly instead of sending to the webmaster
   var ghRole = isWebmaster ? 'webmaster' : 'moderator';
   var roleName = isWebmaster ? 'Webmaster' : 'Moderator';
@@ -60,15 +57,15 @@
 
   // Asks for the webmaster password and unlocks GitHub for this browser tab.
   // Returns true when unlocked, false when cancelled.
-  // Moderator: password from pw.js (MODERATOR_PASSWORD) – unlocks automatically, no dialog
-  var autoPw = isModerator && typeof MODERATOR_PASSWORD === 'string' ? MODERATOR_PASSWORD : '';
+  // "moderatorPassword" / "webmasterPassword" from Clerk – unlocks automatically, no dialog
+  var autoPw = canPublish ? MEMBER.githubPassword : '';
   var autoTried = null; // Promise of the automatic unlock (only tried once per page)
   function autoUnlock() {
     if (!autoPw || !useGitHub()) return Promise.resolve(false);
     if (GITHUB.unlocked()) return Promise.resolve(true);
     if (!autoTried) autoTried = GITHUB.unlock(autoPw, ghRole).then(function () { return true; }, function (x) {
       if (isOffline(x)) autoTried = null; // try again next time
-      else console.warn('MODERATOR_PASSWORD in pw.js does not match:', msgOf(x));
+      else console.warn(ghRole + 'Password in Clerk does not match:', msgOf(x));
       return false;
     });
     return autoTried;
@@ -855,43 +852,141 @@
     }
     if (!runs) { await popup('Error', 'run.js could not be read.', OK); return; }
 
-    function applyAll(list) {
-      return inbox.list.map(function (it) {
-        var e = it.entry, idx = findRun(list, e.run), what;
-        if (e.type === 'delete') {
+    var items = inbox.list.map(function (it) { return checkEntry(it, runs, inbox.list); });
+    var picked = await chooseEntries(items, inbox, gh);
+    if (!picked) return; // Cancel: nothing is changed
+    var take = items.filter(function (x, i) { return picked[i]; });
+    var skipped = items.filter(function (x, i) { return !picked[i]; });
+
+    function applyPicked(list) {
+      return take.map(function (x) {
+        var run = Object.assign({}, x.run), idx = findRun(list, run), what;
+        if (x.type === 'delete') {
           if (idx >= 0) { list.splice(idx, 1); what = 'deleted'; } else what = 'delete – did not exist';
-        } else if (idx >= 0) { var nr = Object.assign({}, e.run); if (!nr.image && list[idx].image) nr.image = list[idx].image; list[idx] = nr; what = 'changed'; }
-        else { list.push(e.run); what = 'new'; }
-        return '• ' + e.run.hash + ' #' + e.run.number + ' (' + (e.run.date || 'no date') + ') – ' + what +
-          (e.member ? ', from ' + e.member : '');
+        } else if (idx >= 0) { if (list[idx].image) run.image = list[idx].image; list[idx] = run; what = 'changed'; }
+        else { list.push(run); what = 'new'; }
+        return '• ' + run.hash + ' #' + run.number + ' (' + (run.date || 'no date') + ') – ' + what + (x.member ? ', from ' + x.member : '');
       });
     }
-    var lines = applyAll(runs);
-    var ok = await popup('Import entries',
-      inbox.list.length + ' entr(y/ies) found:\n' + lines.join('\n') +
-      (inbox.bad.length ? '\nUnreadable (left in place): ' + inbox.bad.join(', ') : '') +
-      (gh ? '\nImport and publish on GitHub?' : '\nImport into run.js?'),
-      [{ label: 'Import', value: true }, { label: 'Cancel', value: false, cls: 'ghost' }]);
-    if (!ok) return;
+    if (take.length) {
+      var lines = applyPicked(runs);
+      if (gh) await commitToGitHub(file, applyPicked, take.length + ' member entr(y/ies) imported\n\n' + lines.join('\n'));
+      else await writeRuns(handle, runs);
+    }
+    var discard = skipped.length ? await popup('Not imported',
+      skipped.length + ' entr(y/ies) not imported:\n' + skipped.map(function (x) { return '• ' + x.run.hash + ' #' + x.run.number; }).join('\n') +
+      '\nKeep them for the next import, or discard them (they are moved to the subfolder "erledigt")?',
+      [{ label: 'Keep', value: false }, { label: 'Discard', value: true, cls: 'danger' }]) : false;
 
-    if (gh) {
-      await commitToGitHub(file, applyAll, inbox.list.length + ' member entr(y/ies) imported' +
-        (lines.length ? '\n\n' + lines.join('\n') : ''));
-    } else {
-      await writeRuns(handle, runs);
-    }
-    var notMoved = [];
-    for (var i = 0; i < inbox.list.length; i++) {
+    var notMoved = [], away = discard ? take.concat(skipped) : take;
+    for (var i = 0; i < away.length; i++) {
       try {
-        if (inbox.online) await db.done(inbox.list[i]);
-        else await moveToDone(inbox.dir, inbox.list[i]);
-      } catch (x) { notMoved.push(inbox.list[i].name); }
+        if (inbox.online) await db.done(away[i].item);
+        else await moveToDone(inbox.dir, away[i].item);
+      } catch (x) { notMoved.push(away[i].item.name); }
     }
-    await popup('Imported', inbox.list.length + ' entr(y/ies) imported and moved to the subfolder "erledigt" (done).\n' +
-      (gh ? 'run.js has been saved on GitHub – visible on the website in about 1–2 minutes.'
-          : 'To show them on the website: upload run.js to GitHub.') +
-      (notMoved.length ? '\nCould not be moved (please delete by hand): ' + notMoved.join(', ') : ''), OK);
+    if (take.length || notMoved.length) {
+      await popup(take.length ? 'Imported' : 'Please check', (take.length ? take.length + ' entr(y/ies) imported and moved to the subfolder "erledigt" (done).\n' +
+        (gh ? 'run.js has been saved on GitHub – visible on the website in about 1–2 minutes.'
+            : 'To show them on the website: upload run.js to GitHub.') : '') +
+        (notMoved.length ? '\nCould not be moved (please delete by hand): ' + notMoved.join(', ') : ''), OK);
+    }
     location.reload();
+  }
+
+  // One waiting entry, prepared for the import dialog. Only the known fields are taken over, as plain
+  // text: the db access is public, so an entry can contain anything (and any sender name).
+  var ENTRY_FIELDS = [['date', 'Date'], ['location', 'Location'], ['remarks', 'Remarks'], ['hare', 'Hare']];
+  function plain(v) { return typeof v === 'string' || typeof v === 'number' ? String(v).trim() : ''; }
+  function checkEntry(item, runs, all) {
+    var src = item.entry.run, run = { hash: plain(src.hash), number: plain(src.number) };
+    ENTRY_FIELDS.forEach(function (f) { run[f[0]] = plain(src[f[0]]); });
+    var idx = findRun(runs, run), old = idx >= 0 ? runs[idx] : null, del = item.entry.type === 'delete';
+    var warn = [];
+    if (del && old) warn.push('This run will be deleted from the website.');
+    if (del && !old) warn.push('This run does not exist (any more).');
+    if (old && isPastRun(old)) warn.push('This is a past run. Members normally cannot change it.');
+    if (!run.number || ![].some.call($('hash').options, function (o) { return o.value === run.hash; })) warn.push('Unknown hash or no hash number.');
+    if (!del) { var de = dateError(run.date); if (de) warn.push('Date: ' + de); }
+    var twin = all.some(function (o) {
+      return o !== item && plain(o.entry.run.hash) === run.hash && plain(o.entry.run.number) === run.number;
+    });
+    return {
+      item: item, type: item.entry.type, run: run, old: old, member: plain(item.entry.member), sentAt: plain(item.entry.sentAt),
+      warn: warn, ticked: !warn.length, // unusual entries have to be ticked by hand
+      hint: twin ? 'There are several entries for this run. If you import more than one, the last one counts.' : ''
+    };
+  }
+
+  // Shows every entry with its full text. -> array of true/false per entry, or null (cancelled)
+  function chooseEntries(items, inbox, gh) {
+    return new Promise(function (resolve) {
+      function el(tag, cls, text) {
+        var x = document.createElement(tag);
+        if (cls) x.className = cls;
+        if (text != null) x.textContent = text;
+        return x;
+      }
+      var d = el('dialog', 'modal import'), box = el('div', 'panel'), listEl = el('div', 'import-list');
+      d.appendChild(el('h2', '', 'Import entries'));
+      box.appendChild(el('p', '', items.length + (items.length === 1 ? ' entry' : ' entries') +
+        ' found. Only ticked entries are ' + (gh ? 'published on GitHub.' : 'written into run.js.')));
+      var boxes = items.map(function (x) {
+        var card = el('div', 'import-item'), head = el('label', 'import-head'), cb = el('input');
+        cb.type = 'checkbox'; cb.checked = x.ticked;
+        cb.addEventListener('change', update);
+        var kind = x.type === 'delete' ? 'delete' : x.old ? 'change' : 'new';
+        head.appendChild(cb);
+        head.appendChild(el('strong', '', x.run.hash + ' #' + x.run.number));
+        head.appendChild(el('span', 'import-kind import-kind--' + kind, kind));
+        card.appendChild(head);
+        var t = new Date(x.sentAt);
+        card.appendChild(el('p', 'import-from', 'From: ' + (x.member || 'unknown') +
+          (x.sentAt && !isNaN(t) ? ', ' + t.toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : '')));
+        x.warn.forEach(function (w) { card.appendChild(el('p', 'import-warn', '⚠ ' + w)); });
+        if (x.hint) card.appendChild(el('p', 'import-warn', x.hint));
+        var dl = el('dl');
+        ENTRY_FIELDS.forEach(function (f) {
+          var now = x.old ? plain(x.old[f[0]]) : '', next = x.type === 'delete' ? now || x.run[f[0]] : x.run[f[0]];
+          dl.appendChild(el('dt', '', f[1]));
+          var dd = el('dd');
+          if (kind === 'change' && now !== next) {
+            dd.appendChild(el('span', 'import-old', 'Before: ' + (now || '(empty)')));
+            dd.appendChild(el('span', 'import-new', 'After: ' + (next || '(empty)')));
+          } else dd.textContent = next || '–';
+          dl.appendChild(dd);
+        });
+        card.appendChild(dl);
+        listEl.appendChild(card);
+        return cb;
+      });
+      box.appendChild(listEl);
+      if (inbox.bad.length) box.appendChild(el('p', 'import-warn', 'Unreadable (left in place): ' + inbox.bad.join(', ')));
+      var bar = el('div', 'buttons'), go = el('button', 'btn'), all = el('button', 'btn ghost'), no = el('button', 'btn ghost', 'Cancel');
+      go.type = all.type = no.type = 'button';
+      function picked() { return boxes.map(function (b) { return b.checked; }); }
+      function update() {
+        var n = picked().filter(Boolean).length;
+        go.textContent = n ? 'Import ' + n + ' of ' + items.length : 'Import none';
+        all.textContent = n ? 'Untick all' : 'Tick all';
+      }
+      function close(v) { d.close(); d.remove(); resolve(v); }
+      all.addEventListener('click', function () {
+        var on = !picked().some(Boolean);
+        boxes.forEach(function (b) { b.checked = on; });
+        update();
+      });
+      go.addEventListener('click', function () { close(picked()); });
+      no.addEventListener('click', function () { close(null); });
+      [go, all, no].forEach(function (b) { bar.appendChild(b); });
+      box.appendChild(bar);
+      d.appendChild(box);
+      d.addEventListener('cancel', function (e) { e.preventDefault(); });
+      update();
+      document.body.appendChild(d);
+      d.showModal();
+      listEl.scrollTop = 0;
+    });
   }
 
   async function showPending() {
@@ -1505,22 +1600,9 @@
     $('huFile').value = ''; $('huName').textContent = 'No file chosen';
     huShowLoaded(''); $('huSave').disabled = true;
   }
-  // Unlocks GitHub without asking: first with the password of the logged-in webmaster (works if it is the
-  // same as the GitHub password); only if that does not fit, the normal password dialog appears.
-  async function huUnlock() {
-    if (GITHUB.unlocked()) return true;
-    if (await autoUnlock()) return true;
-    if (me && me.password) { try { await GITHUB.unlock(me.password, ghRole); return true; } catch (x) {} }
-    return ensureUnlocked();
-  }
-  async function huQuietUnlock() { // like huUnlock, but never shows a dialog
-    if (await autoUnlock()) return true;
-    if (me && me.password) { try { await GITHUB.unlock(me.password, ghRole); return true; } catch (x) {} }
-    return false;
-  }
   async function huCurrent() { // header of the file now on GitHub / the website
     var text = null;
-    try { if (useGitHub() && (GITHUB.unlocked() || await huQuietUnlock())) text = (await GITHUB.read(HU_FILE)).text; } catch (e) {}
+    try { if (useGitHub() && GITHUB.unlocked()) text = (await GITHUB.read(HU_FILE)).text; } catch (e) {}
     if (text === null) {
       try {
         var r = await fetch('https://raw.githubusercontent.com/' + GH_REPO + '/' + GH_BRANCH + '/' + HU_FILE + '?t=' + Date.now(), { cache: 'no-store' });
@@ -1556,7 +1638,7 @@
     var btn = $('huSave'); hu.saving = true; btn.disabled = true; btn.textContent = 'Uploading …';
     huStatus('Uploading the hasher list …', true);
     try {
-      if (!(await huUnlock())) { huStatus('Not uploaded.', true); return; }
+      if (!(await ensureUnlocked())) { huStatus('Not uploaded.', true); return; }
       var sha = null;
       try { sha = (await GITHUB.read(HU_FILE)).sha; } catch (x) { if (x.status !== 404) throw x; }
       try {
@@ -1608,6 +1690,6 @@
       importEntries().catch(function (e) { popup('Error', msgOf(e), OK); });
     });
     showPending();
-    autoUnlock(); // Moderator with MODERATOR_PASSWORD: unlock right away in the background
+    autoUnlock(); // Password stored in Clerk: unlock right away in the background
   }
 })();

@@ -2,79 +2,108 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script defer src="https://cloud.umami.is/script.js" data-website-id="d461ba36-9655-4078-823a-b8d9d7051c53"></script>
 <link rel="icon" href="ACH3.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="96x96" href="Bilder/Website_Pictures/favicon-96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="Bilder/Website_Pictures/favicon-192.png">
 <link rel="apple-touch-icon" href="Bilder/Website_Pictures/apple-touch-icon.png">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Log In · AC Hash</title>
 <meta name="robots" content="noindex, nofollow">
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
-<style>
-  body{padding-block:28px;display:flex;justify-content:center;overflow:hidden}
-  .login-box{width:100%;max-width:340px}
-  .login-box .page-h{text-align:center;margin-bottom:16px}
-  .login-box label{display:block;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--muted);margin:14px 0 6px}
-  .login-box label:first-of-type{margin-top:0}
-  .login-box input{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
-  .login-box input:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
-  .login-box button{margin-top:20px;width:100%;font:inherit;font-weight:700;padding:11px 16px;border:0;border-radius:999px;background:var(--accent);color:var(--ink);cursor:pointer}
-  .login-box button:hover{filter:brightness(1.05)}
-  .register{margin:4px 0 0;font-size:.82rem;line-height:1.4;text-align:center;color:var(--muted)}
-  .register a{color:var(--ink);font-weight:600}
-  .msg{margin-top:12px;font-size:.9rem;color:#8a2a1a;min-height:1.2em;text-align:center}
-</style>
 </head>
 <body>
+<div class="wrap">
+<header class="site-head">
+  <p class="eyebrow">Pampanga · Philippines · On-On!</p>
+  <h1 class="site-title"><img class="title-icon title-icon--mirror" src="Bilder/Website_Pictures/apple-touch-icon.png" alt="" aria-hidden="true"><a href="index.html">Angeles City Hash House Harriers</a><img class="title-icon" src="Bilder/Website_Pictures/apple-touch-icon.png" alt="" aria-hidden="true"></h1>
+  <div class="trail" aria-hidden="true"><span></span><span></span><span></span></div>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="angeles.html">Angeles Hash</a></li>
+      <li><a href="bushranger.html">Bushranger</a></li>
+      <li><a href="beach.html">Beach</a></li>
+      <li><a href="fullmoon.html">Full Moon</a></li>
+      <li><a href="album.html">Album</a></li>
+      <li><a href="hashers.html">Hashers</a></li>
+      <li><a href="events.html">Events</a></li>
+      <li><a href="song.html">Hash Songs</a></li>
+      <li><a href="Hash_House_Harriers.html">Hash Game</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="pw.html" class="login" aria-current="page">Log In</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
 <div class="login-box">
-  <h1 class="page-h">Log In</h1>
-  <form class="panel" id="loginForm" autocomplete="off">
-    <label for="name">Name</label>
-    <input id="name" name="name" type="text" required autofocus>
-    <label for="pw">Password</label>
-    <input id="pw" name="pw" type="password" required>
-    <button type="submit">Log In</button>
-    <p class="msg" id="msg" role="status"></p>
-    <p class="register">To register, send your name and your desired password to <a href="mailto:tuloy@ymail.com">tuloy@ymail.com</a></p>
-  </form>
+  <h2 class="page-h">Log In</h2>
+  <p class="lead" id="msg" role="status">Loading …</p>
+  <div id="sign-in"></div>
+  <button class="btn logout" type="button" id="logoutBtn" hidden>Log Out</button>
+  <p class="note" id="register">To register or if you forgot your password, send your name and your desired username to <a href="mailto:tuloy@ymail.com">tuloy@ymail.com</a>. Please do not send a password.</p>
 </div>
-<script src="db-config.js"></script>
-<script src="db.js"></script>
-<script src="pw-loader.js"></script>
+</main>
+<footer>Angeles City Hash House Harriers · <a href="https://www.facebook.com/groups/272838929527136" target="_blank" rel="noopener">Facebook group</a><br><span class="webmaster">Contact us at:&nbsp;&nbsp;&nbsp;<a href="mailto:AngelesCityH3@gmail.com">AngelesCityH3@gmail.com</a></span><br><span class="webmaster">Webmaster © 2026 Wolfgang (Bilge Pump)&nbsp;&nbsp;&nbsp;Email: <a href="mailto:tuloy@ymail.com">tuloy@ymail.com</a></span></footer>
+</div>
+<script src="clerk-config.js"></script>
+<script src="clerk-auth.js"></script>
 <script>
-document.getElementById('loginForm').addEventListener('submit', async function (e) {
-  e.preventDefault();
-  var btn = this.querySelector('button');
-  btn.disabled = true;
-  await PW_READY; // Mitgliederliste aus der db
-  btn.disabled = false;
-  var name = document.getElementById('name').value.trim();
-  var pw = document.getElementById('pw').value;
+(function () {
   var msg = document.getElementById('msg');
-  if (typeof MEMBERS === 'undefined') {
-    msg.textContent = PW_ERROR || 'pw.js konnte nicht geladen werden.';
-    return;
-  }
-  var ok = MEMBERS.some(function (m) {
-    return m.name.toLowerCase() === name.toLowerCase() && m.password === pw;
+
+  // Usernames in Clerk have no spaces: "Bilge Pump" is sent as "bilge_pump".
+  // Clerk itself deletes spaces while typing (-> "BilgePump"), so they must be replaced
+  // before Clerk sees them: both listeners run in the capture phase.
+  var endSpace = false; // the "_" at the end comes from a space (e.g. added by a phone keyboard)
+  function isUsername(f) { return f && f.name === 'identifier' && f.closest('#sign-in') && f.value.indexOf('@') < 0; }
+  function setValue(f, v) { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(f, v); }
+
+  document.addEventListener('input', function (e) {
+    var f = e.target;
+    if (!isUsername(f)) return;
+    endSpace = /\s$/.test(f.value) || (endSpace && /_$/.test(f.value));
+    if (!/\s/.test(f.value)) return;
+    var clean = function (v) { return v.replace(/^\s+/, '').replace(/_*\s+_*/g, '_'); };
+    var pos = clean(f.value.slice(0, f.selectionStart)).length;
+    setValue(f, clean(f.value));
+    f.setSelectionRange(pos, pos);
+  }, true);
+
+  document.addEventListener('submit', function (e) {
+    var f = e.target.querySelector('#sign-in input[name="identifier"]');
+    if (!isUsername(f)) return;
+    var v = (endSpace ? f.value.replace(/_$/, '') : f.value).toLowerCase();
+    endSpace = false;
+    if (v === f.value) return;
+    setValue(f, v);
+    f.dispatchEvent(new Event('input', { bubbles: true })); // tells Clerk the new value
+  }, true);
+
+  AUTH.load().then(function (clerk) {
+    if (AUTH.member()) { location.replace('eingabe.html'); return; }
+    if (clerk.user) { // logged in, but the webmaster has not set a role yet
+      msg.textContent = 'You are logged in, but your account has not been activated yet. Please contact the webmaster.';
+      document.getElementById('logoutBtn').hidden = false;
+      return;
+    }
+    msg.textContent = '';
+    clerk.mountSignIn(document.getElementById('sign-in'), {
+      routing: 'hash',
+      withSignUp: false,   // new users are added by the webmaster
+      transferable: false,
+      forceRedirectUrl: new URL('eingabe.html', location.href).href,
+      appearance: {
+        variables: { colorPrimary: '#d9a521', colorPrimaryForeground: '#1f2a18', colorBackground: '#f7f4e8', colorForeground: '#1f2a18', fontFamily: '"Work Sans", system-ui, sans-serif' },
+        elements: { footerAction: { display: 'none' } }
+      }
+    });
+  }).catch(function (e) {
+    console.error(e);
+    msg.textContent = e && e.message ? e.message : String(e);
   });
-
-  var embedded = window.parent !== window;
-
-  if (!ok) {
-    // Falscher Name oder Passwort: Log-In-Fenster schliessen
-    if (embedded) { window.parent.postMessage({ type: 'login-fail' }, '*'); return; }
-    msg.textContent = 'Name or Password wrong.';
-    return;
-  }
-
-  // Richtig: eingabe.html öffnen (im Hauptfenster)
-  if (embedded) { window.parent.postMessage({ type: 'login-ok', name: name }, '*'); return; }
-  try { sessionStorage.setItem('achhh_member', name); } catch (err) {}
-  location.href = 'eingabe.html';
-});
+})();
 </script>
 </body>
 </html>
