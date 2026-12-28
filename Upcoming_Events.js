@@ -19,5 +19,10 @@ const upcomingEvents = [
     "Event_Headline": "Special Viking Run ⚔",
     "Event_Date": "2027-01-17",
     "Event_Description": "# ⚔️ Special Viking Run ⚔️\n\n### Sponsored by **Chairf\\*cker** & **Careless Whisper**\n\n---\n\n## 👕 Run Shirts\n\nOur generous sponsors are providing shirts for everyone who **registers with hash cash** before the shirt order goes to the manufacturer in **mid-December**.\n---\n## 💰 Run Price\n\nChairf\\*cker has asked that we add **₱100** to the run fee for anyone who wants a shirt. That extra ₱100 goes straight to the hash as a **fundraiser**.\n\nRun only       -- ₱400 \nRun + shirt   -- ₱500\n---\n## 🎨 Shirt Design\n\nA draft of the shirt design is attached. We're still making a few tweaks, so the final version may differ slightly. The shirts will be made from the **lightweight material** that's now standard for our shirts.\n\n---\n\n## ✅ Register Now!\n\nPlease support **Chairf\\*cker** and **Careless Whisper** in this generous offer and **register now with hash cash**. Don't miss the mid-December cutoff!\n\n**On-On!** 🍺\n---\n![Photo](Bilder/Event/270117_Viking_Run.jpg)\n\n"
+  },
+  {
+    "Event_Headline": "Angeles City Hash House Harriers AGM Annual General Meeting",
+    "Event_Date": "2027-01-30",
+    "Event_Description": "Time: 16:00 in Premiere Hotel\nThis is your opportunity to change the Mismanagement committee, propose that hills on the trails should be banned, frozen Margaritas should be served in the circle and that Hash Flash posts the pictures in albums….\nWrite a motion and send it to the Hon Sec before January 18. In person or to angelscityh3@gmail.com. Suggested Agenda will be posted around the 20th."
   }
 ];
