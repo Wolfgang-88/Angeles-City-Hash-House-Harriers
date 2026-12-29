@@ -28,6 +28,9 @@ const upcomingEvents = [
   {
     "Event_Headline": "2,500th / AGPU Run",
     "Event_Date": "2027-02-07",
-    "Event_Description": "# February's best trail!\nCold Beers and sodas, even wine!\nGreat t-shirt!\nA fantastic meal at the On-home!\nAll included in the run fee!!"
+    "Event_Description": "# February's best trail!\nCold Beers and sodas, even wine!\nGreat t-shirt!\nA fantastic meal at the On-home!\nAll included in the run fee!!",
+    "Event_Images": [
+      "Bilder/Event/20270207_2500th_AGPU_Run-20261230-074416.jpg"
+    ]
   }
 ];
