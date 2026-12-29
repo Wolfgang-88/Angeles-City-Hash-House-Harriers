@@ -754,5 +754,13 @@ var RUNS = [
     "remarks": "Run fee: 300 peso. Ladies only",
     "hare": "Secret Live Hare",
     "image": "Bilder/Runs/Ladies-65-20261214-090728.jpg"
+  },
+  {
+    "hash": "Ladies Bushranger Hash",
+    "number": "66",
+    "date": "16/01/2027",
+    "location": "In Pampanga.\n12:00 registration in Premiere Hotel. Jeepneys leave at 12:30",
+    "remarks": "Ladies only!",
+    "hare": "Yes - two, at least."
   }
 ];
