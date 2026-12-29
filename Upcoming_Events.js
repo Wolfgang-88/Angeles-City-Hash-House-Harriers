@@ -24,5 +24,10 @@ const upcomingEvents = [
     "Event_Headline": "Angeles City Hash House Harriers AGM - Annual General Meeting",
     "Event_Date": "2027-01-30",
     "Event_Description": "Time: 16:00 in Premiere Hotel\nThis is your opportunity to change the Mismanagement committee, propose that hills on the trails should be banned, frozen Margaritas should be served in the circle and that Hash Flash posts the pictures in albums….\nWrite a motion and send it to the Hon Sec before January 18. In person or to angelscityh3@gmail.com. Suggested Agenda will be posted around the 20th."
+  },
+  {
+    "Event_Headline": "2,500th / AGPU Run",
+    "Event_Date": "2027-02-07",
+    "Event_Description": "February's best trail!\nCold Beers and sodas, even wine!\nGreat t-shirt!\nA fantastic meal at the On-home!\nAll included in the run fee!!"
   }
 ];
