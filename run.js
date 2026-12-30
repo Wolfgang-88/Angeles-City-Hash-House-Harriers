@@ -237,9 +237,10 @@ var RUNS = [
     "hash": "Angeles Hash",
     "number": "2499",
     "date": "03/01/2027",
-    "location": "Time: 14:00 from Premiere Hotel\n\nLocation: Close to Soggy Butt's Mango Grove. Drive over TB2NW, Right at T-junction, Right at rock crushing plant. After passing Baily bridge, and wall, turn left at sign \"Goshen resort\" and left again on 4-lane road. Continue for about 2km and when you get to \"Kurt's Mango Orchard\" make a right (turn will be marked), proceed about half a km and turn right down the hill, will be marked to the parking spot located on right side.",
-    "remarks": "One trail: 5km. If the hares put some effort in, there might be a longer trail also. On home: Premiere Hotel.",
-    "hare": "Bum Steer & Soggy Butt"
+    "location": "Time: 14:00 from Premiere Hotel\n\nLocation: Close to Soggy Butt's Mango Grove. \nDrive over TB2NW, Right at T-junction, Right at rock crushing plant. After passing the Baily bridge and wall, turn left at sign \"Goshen resort\", left again on 4-lane road. Continue for about 2km and when you get to \"Kurt's Mango Orchard\" make a right (turn will be marked), proceed about half a km and turn right down the hill, will be marked to the parking spot located on right side.",
+    "remarks": "One trail: 5km. The trail of the year!!! Guaranteed!!  There might also be a longer trail? \nOn home: Premiere Hotel.",
+    "hare": "Bum Steer & Soggy Butt",
+    "image": "Bilder/Runs/Angeles-2499-20261230-212146.jpg"
   },
   {
     "hash": "Beach Hash",
