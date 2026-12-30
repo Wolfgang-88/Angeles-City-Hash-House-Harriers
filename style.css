@@ -239,10 +239,10 @@ footer{text-align:center;margin-top:40px;font-size:.85rem;color:var(--flour);opa
 .run-pic{display:block;padding:0;border:0;background:none;cursor:zoom-in;border-radius:12px;overflow:hidden;line-height:0}
 .run-pic img{display:block;max-width:100%;height:auto;border-radius:12px}
 .run-pic--next{margin:16px auto 0}
-.run-pic--next img{width:180px;max-height:200px;object-fit:cover}
+.run-pic--next img{width:auto;max-width:180px;max-height:200px}
 .run-with-pic{display:block}
 .run-pic--list{margin:12px auto 0}
-.run-pic--list img{width:180px;max-height:200px;object-fit:cover}
+.run-pic--list img{width:auto;max-width:180px;max-height:200px}
 
 .pic-viewer{padding:0;border:0;background:transparent;max-width:96vw;max-height:94vh;overflow:visible}
 .pic-viewer::backdrop{background:rgba(10,15,8,.85)}
