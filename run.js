@@ -234,6 +234,14 @@ var RUNS = [
     "hare": "Facilitator & Brain Dead"
   },
   {
+    "hash": "Angeles Hash",
+    "number": "2499",
+    "date": "03/01/2027",
+    "location": "Time: 14:00 from Premiere Hotel\n\nLocation: Soggy Butt's Mango Grove.",
+    "remarks": "One trail: 5km. If the hares put some effort in, there might be a longer trail also. On home: Premiere Hotel.",
+    "hare": "Bum Steer & Soggy Butt"
+  },
+  {
     "hash": "Beach Hash",
     "number": "461",
     "date": "24/05/2025",
