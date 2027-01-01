@@ -1,8 +1,9 @@
 // Reads and writes files directly in the GitHub repository (GitHub API).
-// Only for the webmaster and moderators. The access code is stored ENCRYPTED in
+// For the webmaster, moderators and members (members: only upcoming runs, see eingabe.js). The access code is stored ENCRYPTED in
 // github-config.js (AES-GCM, key derived from the webmaster password with PBKDF2),
 // plus optionally a second copy encrypted with the moderator password
-// (GITHUB_CONFIG.moderator). Without one of these passwords it is useless. After unlocking, the plain code is kept only
+// (GITHUB_CONFIG.moderator) and a third copy encrypted with the member password
+// (GITHUB_CONFIG.member). Without one of these passwords it is useless. After unlocking, the plain code is kept only
 // for this browser tab (sessionStorage) and is gone when the tab is closed.
 // Set up / change on github-setup.html.
 var GITHUB = (function () {
@@ -59,13 +60,14 @@ var GITHUB = (function () {
     } catch (e) { throw new Error('Wrong ' + (label || 'webmaster password') + '.'); }
   }
   function validEnc(c) { return !!(c && c.data && c.salt && c.iv); }
-  // enc = webmaster copy; mod = moderator copy (optional)
-  function configText(enc, mod) {
+  // enc = webmaster copy; mod = moderator copy, mem = member copy (both optional)
+  function configText(enc, mod, mem) {
     var all = Object.assign({}, enc);
-    delete all.moderator;
+    delete all.moderator; delete all.member;
     if (mod) all.moderator = mod;
-    return '// GitHub access for the webmaster (and moderators) – ENCRYPTED with the webmaster password\n' +
-      '// (and the moderator password). Created on github-setup.html – do not edit by hand.\n' +
+    if (mem) all.member = mem;
+    return '// GitHub access for the webmaster (and moderators, members) – ENCRYPTED with the webmaster password\n' +
+      '// (and the moderator / member password). Created on github-setup.html – do not edit by hand.\n' +
       'var GITHUB_CONFIG = ' + JSON.stringify(all, null, 2) + ';\n';
   }
 
@@ -150,18 +152,38 @@ var GITHUB = (function () {
     if (j.permissions && j.permissions.push === false) throw new Error('This access code is not allowed to write to the repository.');
   }
 
+  // The encrypted copy of the access code for a role
+  function copyFor(c, role) { return !c ? null : role === 'moderator' || role === 'member' ? c[role] : c; }
+
+  // Webmaster: adds/replaces (password) or removes (password = null) the moderator or member copy.
+  // The other copies stay as they are. Needs GitHub to be unlocked.
+  async function changeCopy(role, password, message) {
+    var t = need(sessionToken());
+    var cur = await read('github-config.js', t);
+    var main = null;
+    try { main = new Function(cur.text + '\n;return typeof GITHUB_CONFIG !== "undefined" ? GITHUB_CONFIG : null;')(); } catch (e) {}
+    if (!validEnc(main)) throw new Error('github-config.js on GitHub cannot be read. Please set up GitHub first.');
+    if (password !== null) { // every role needs its own password
+      var others = ['webmaster', 'moderator', 'member'].filter(function (r) { return r !== role && validEnc(copyFor(main, r)); });
+      for (var i = 0; i < others.length; i++) {
+        var same = await decrypt(copyFor(main, others[i]), password).then(function () { return true; }, function () { return false; });
+        if (same) throw new Error('This is already the ' + others[i] + ' password. Please choose a different one.');
+      }
+    }
+    var copies = { moderator: main.moderator, member: main.member };
+    copies[role] = password === null ? null : await encrypt(t, password);
+    var text = configText(main, copies.moderator, copies.member);
+    await write('github-config.js', text, cur.sha, message, t);
+    return text;
+  }
+
   return {
     repo: REPO,
-    // role: 'webmaster' (default) or 'moderator'
-    configured: function (role) {
-      var c = cfg();
-      return role === 'moderator' ? !!(c && validEnc(c.moderator)) : validEnc(c);
-    },
+    // role: 'webmaster' (default), 'moderator' or 'member'
+    configured: function (role) { return validEnc(copyFor(cfg(), role)); },
     unlocked: function () { return !!sessionToken(); },
     unlock: async function (password, role) {
-      var t = role === 'moderator'
-        ? await decrypt(cfg().moderator, password, 'moderator password')
-        : await decrypt(cfg(), password, 'webmaster password');
+      var t = await decrypt(copyFor(cfg(), role), password, (role || 'webmaster') + ' password');
       sessionStorage.setItem(SESSION_KEY, t);
     },
     lock: function () { try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {} },
@@ -181,28 +203,10 @@ var GITHUB = (function () {
       sessionStorage.setItem(SESSION_KEY, token);
       return text;
     },
-    // Webmaster: sets up (or changes) the moderator password. Needs GitHub to be unlocked
-    // (webmaster). Keeps the webmaster copy, adds/replaces the moderator copy.
-    setupModerator: async function (modPassword) {
-      var t = need(sessionToken());
-      var cur = await read('github-config.js', t);
-      var main = null;
-      try { main = new Function(cur.text + '\n;return typeof GITHUB_CONFIG !== "undefined" ? GITHUB_CONFIG : null;')(); } catch (e) {}
-      if (!validEnc(main)) throw new Error('github-config.js on GitHub cannot be read. Please set up GitHub first.');
-      var text = configText(main, await encrypt(t, modPassword));
-      await write('github-config.js', text, cur.sha, 'Moderator-Zugang (verschlüsselt) aktualisiert', t);
-      return text;
-    },
-    // Webmaster: removes the moderator access (moderators can no longer publish)
-    removeModerator: async function () {
-      var t = need(sessionToken());
-      var cur = await read('github-config.js', t);
-      var main = null;
-      try { main = new Function(cur.text + '\n;return typeof GITHUB_CONFIG !== "undefined" ? GITHUB_CONFIG : null;')(); } catch (e) {}
-      if (!validEnc(main)) throw new Error('github-config.js on GitHub cannot be read.');
-      var text = configText(main, null);
-      await write('github-config.js', text, cur.sha, 'Moderator-Zugang entfernt', t);
-      return text;
-    }
+    // Webmaster: sets up (or changes) / removes the access of the moderators and of the members
+    setupModerator: function (password) { return changeCopy('moderator', password, 'Moderator-Zugang (verschlüsselt) aktualisiert'); },
+    removeModerator: function () { return changeCopy('moderator', null, 'Moderator-Zugang entfernt'); },
+    setupMember: function (password) { return changeCopy('member', password, 'Member-Zugang (verschlüsselt) aktualisiert'); },
+    removeMember: function () { return changeCopy('member', null, 'Member-Zugang entfernt'); }
   };
 })();

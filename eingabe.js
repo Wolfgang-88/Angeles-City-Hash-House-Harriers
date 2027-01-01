@@ -1,5 +1,7 @@
 // Add Run form
-// - Members: the entry is sent to the webmaster's db (db.js)
+// - Members: add, change and delete upcoming runs (today or later) directly in run.js on GitHub, like a
+//   moderator (member password, set up by the webmaster on github-setup.html; "memberPassword" in Clerk
+//   unlocks automatically). With MEMBER_CAN_EDIT = false only new runs are saved directly. Without member access on GitHub everything is sent to the db as before.
 // - Webmaster ("role": "webmaster" in Clerk): saves directly to run.js and can
 //   import the entries sent by members ("Einträge übernehmen")
 // - Moderator ("role": "moderator" in Clerk): like the webmaster, saves and imports
@@ -21,11 +23,15 @@
 
   var isWebmaster = MEMBER.role === 'webmaster';
   var isModerator = MEMBER.role === 'moderator';
-  var canPublish = isWebmaster || isModerator;   // saves directly instead of sending to the webmaster
-  var ghRole = isWebmaster ? 'webmaster' : 'moderator';
-  var roleName = isWebmaster ? 'Webmaster' : 'Moderator';
-  // Webmaster/Moderator and GitHub set up (github-setup.html): save run.js directly on GitHub
-  function useGitHub() { return canPublish && typeof GITHUB !== 'undefined' && GITHUB.configured(ghRole); }
+  var canPublish = isWebmaster || isModerator;   // saves everything directly, imports, hare list, events
+  // false: members save only NEW runs directly; changes and deletions go to the webmaster for approval.
+  // true:  members may also change and delete upcoming runs directly.
+  var MEMBER_CAN_EDIT = true;
+  var ghRole = isWebmaster ? 'webmaster' : isModerator ? 'moderator' : 'member';
+  var roleName = isWebmaster ? 'Webmaster' : isModerator ? 'Moderator' : 'Member';
+  var onlyNew = !canPublish && !MEMBER_CAN_EDIT; // existing runs: only with approval
+  // GitHub access for this role is set up (github-setup.html): save run.js directly on GitHub
+  function useGitHub() { return typeof GITHUB !== 'undefined' && GITHUB.configured(ghRole); }
 
   // ---------- Popup (same look as the Log In window) ----------
   function popup(title, text, buttons) {
@@ -57,8 +63,8 @@
 
   // Asks for the webmaster password and unlocks GitHub for this browser tab.
   // Returns true when unlocked, false when cancelled.
-  // "moderatorPassword" / "webmasterPassword" from Clerk – unlocks automatically, no dialog
-  var autoPw = canPublish ? MEMBER.githubPassword : '';
+  // "memberPassword" / "moderatorPassword" / "webmasterPassword" from Clerk – unlocks automatically, no dialog
+  var autoPw = MEMBER.githubPassword;
   var autoTried = null; // Promise of the automatic unlock (only tried once per page)
   function autoUnlock() {
     if (!autoPw || !useGitHub()) return Promise.resolve(false);
@@ -170,7 +176,7 @@
     else if (/date|DD\/MM\/YYYY/.test(err.textContent)) err.textContent = '';
   });
 
-  // ---------- Picture of a run (Webmaster / Moderator with GitHub) ----------
+  // ---------- Picture of a run (only with GitHub access) ----------
   // The picture is made smaller in the browser and uploaded as its own file to
   // Bilder/Runs/ on GitHub; run.js only stores its path in "image".
   var PIC_DIR = 'Bilder/Runs/', PIC_MAX = 1000, PIC_QUALITY = 0.8;
@@ -442,8 +448,10 @@
     if (!loadedVals) return false;
     return FIELDS.every(function (id) { return $(id).value === loadedVals[id]; });
   }
+  // Member with an existing run: the change is sent for approval, which does not include pictures
+  function picAllow(on) { $('picBox').hidden = !useGitHub() || (onlyNew && !on); }
   function showLoaded(text) { var el = $('loaded'); el.textContent = text; el.hidden = !text; }
-  function clearLoaded() { loadedKey = null; loadedVals = null; skipKey = null; showLoaded(''); delBtn.hidden = true; setLocked(false); pic.existing = null; pic.remove = false; picShow(); }
+  function clearLoaded() { loadedKey = null; loadedVals = null; skipKey = null; showLoaded(''); delBtn.hidden = true; setLocked(false); picAllow(true); pic.existing = null; pic.remove = false; picShow(); }
   // Past run typed in: form is locked (no Save), only another number can be entered
   function setLocked(on) {
     form.classList.toggle('locked', on);
@@ -513,8 +521,10 @@
     loadedVals = fieldVals();
     skipKey = null;
     showLoaded(run.hash + ' #' + run.number + ' already exists – the data has been loaded from ' +
-      (isOnline ? 'run.js on GitHub' : 'the local run.js (GitHub could not be reached)') + '. Edit the fields and click Save.');
+      (isOnline ? 'run.js on GitHub' : 'the local run.js (GitHub could not be reached)') + '. Edit the fields and click Save.' +
+      (onlyNew ? ' Changes to an existing run are sent to the webmaster for approval.' : ''));
     delBtn.hidden = false;
+    if (onlyNew) { picClearNew(); picAllow(false); }
   }
 
   async function lookup() {
@@ -557,7 +567,9 @@
         if (k !== runKey($('hash').value, $('number').value)) return; // number changed meanwhile
         if (!load) {
           loadedKey = null; loadedVals = null; skipKey = k; delBtn.hidden = true;
-          showLoaded(hash + ' #' + number + ' already exists – saving will overwrite it with your input.');
+          showLoaded(hash + ' #' + number + ' already exists – saving will overwrite it with your input' +
+            (onlyNew ? ' after approval by the webmaster.' : '.'));
+          if (onlyNew) { picClearNew(); picShow(); picAllow(false); }
           return;
         }
       }
@@ -600,7 +612,7 @@
     setBusy(true);
     try {
       if (canPublish) await saveDirect(run, mode);
-      else await sendToWebmaster(run, mode);
+      else await saveMember(run, mode);
     } catch (ex) {
       err.textContent = 'Saving failed: ' + msgOf(ex);
     } finally {
@@ -635,6 +647,16 @@
     return choice ? { type: choice, idx: idx } : null;
   }
 
+  // Member: saved directly on GitHub (MEMBER_CAN_EDIT = false: existing runs are sent for approval)
+  async function saveMember(run, mode) {
+    if (!useGitHub()) return sendToWebmaster(run, mode); // no member access on GitHub yet: as before
+    if (onlyNew) {
+      var runs = await onlineRuns(true);
+      if (mode === 'delete' || (runs && findRun(runs, run) >= 0)) return sendToWebmaster(run, mode);
+    }
+    return saveToGitHub(run, mode);
+  }
+
   // Member: send the entry to the webmaster's db
   async function sendToWebmaster(run, mode) {
     var published = (await onlineRuns(true)) || ((typeof RUNS !== 'undefined' && Array.isArray(RUNS)) ? RUNS : []);
@@ -645,7 +667,8 @@
       try {
         await db.send(entry);
         await popup('Sent', run.hash + ' #' + run.number + (c.type === 'delete' ? ' (delete)' : '') +
-          ' has been sent to the webmaster.\nIt will appear on the website as soon as the webmaster has published it.', OK);
+          ' has been sent to the webmaster.\nIt will appear on the website as soon as the webmaster has published it.' +
+          (pic.blob ? '\nThe picture could not be sent with it.' : ''), OK);
         resetForm();
         return;
       } catch (ex) {
@@ -698,6 +721,7 @@
     var file = await GITHUB.read(GH_FILE);
     var runs = parseRuns(file.text);
     if (!runs) { err.textContent = 'run.js on GitHub could not be read. Please check the file.'; return; }
+    if (onlyNew && findRun(runs, run) >= 0) return sendToWebmaster(run, mode); // added by somebody else just now
     var c = await existingChoice(runs, run, mode);
     if (!c) return;
     var action = 'saved';
@@ -713,6 +737,7 @@
     try {
       await commitToGitHub(file, function (list) {
         var i = findRun(list, run);
+        if (onlyNew && i >= 0) throw new Error(run.hash + ' #' + run.number + ' has just been added by somebody else. Please check the run list.');
         if (c.type === 'delete') { if (i >= 0) list.splice(i, 1); action = 'deleted'; return; }
         var r = Object.assign({}, run), old = i >= 0 ? list[i] : null;
         if (newPic) r.image = newPic;
@@ -1666,8 +1691,9 @@
   $('huForm').addEventListener('submit', function (e) { e.preventDefault(); });
   window.addEventListener('beforeunload', function (e) { if (hu.text !== null) { e.preventDefault(); e.returnValue = ''; } });
 
+  picAllow(true); // pictures need the GitHub access
+  autoUnlock(); // Password stored in Clerk: unlock right away in the background
   if (canPublish) {
-    if (useGitHub()) $('picBox').hidden = false; // pictures need the GitHub access
     $('hareEditor').hidden = false;
     hlLoad();
     $('eventEditor').hidden = false;
@@ -1690,6 +1716,5 @@
       importEntries().catch(function (e) { popup('Error', msgOf(e), OK); });
     });
     showPending();
-    autoUnlock(); // Password stored in Clerk: unlock right away in the background
   }
 })();

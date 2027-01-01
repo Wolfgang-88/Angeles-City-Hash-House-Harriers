@@ -4,6 +4,7 @@
 //   {"role": "moderator", "name": "Hash Name", "moderatorPassword": "…"}   (password optional)
 //   {"role": "webmaster", "name": "Hash Name", "webmasterPassword": "…"}   (password optional)
 // The optional password unlocks GitHub automatically (ACH3 Login Manager can send it to Clerk).
+//   {"memberPassword": "…"}   for members (optional, no role needed)
 // Users WITHOUT a role are members (no entry needed). The name shown is "name", otherwise the
 // first/last name, otherwise the username. An unknown role (typing error) gives no access.
 // Users cannot change this data themselves.
@@ -61,7 +62,7 @@ var AUTH = (function () {
     var role = String(d.role || 'member').trim().toLowerCase();
     if (ROLES.indexOf(role) < 0) return null;
     var mail = u.primaryEmailAddress ? u.primaryEmailAddress.emailAddress : '';
-    var pw = role === 'member' ? '' : d[role + 'Password']; // moderatorPassword / webmasterPassword
+    var pw = d[role + 'Password']; // memberPassword / moderatorPassword / webmasterPassword
     return {
       name: String(d.name || u.fullName || u.username || mail || 'Member').trim(),
       role: role,

@@ -67,6 +67,21 @@
   </form>
   <p style="margin-top:8px">Mindestens 12 Zeichen, nicht gleich dem Webmaster-Passwort und kein Passwort, das früher in pw.js stand. Damit die Moderatoren es nicht eintippen müssen, kann es in Clerk bei jedem Moderator als <em>"moderatorPassword"</em> eingetragen werden. Wird oben GitHub neu eingerichtet, muss auch das Moderator-Passwort neu gespeichert werden. Soll ein Moderator nicht mehr veröffentlichen können: ein neues Moderator-Passwort festlegen oder den Zugang entfernen.</p>
   <p id="modErr" role="alert" style="color:#8a2a1a;margin-top:12px"></p>
+  <h3 style="margin-top:22px">Member-Zugang</h3>
+  <p>Mit diesem Zugang können Members Runs (mit Bild) direkt auf GitHub anlegen, ändern und löschen – ohne Dropbox und ohne Genehmigung. Das gilt nur für Runs von heute oder in der Zukunft; vergangene Runs sind gesperrt. Der Zugangscode wird dafür zusätzlich mit einem <strong>Member-Passwort</strong> verschlüsselt. Solange hier nichts eingerichtet ist, läuft für Members alles wie bisher.</p>
+  <p class="status" id="memStatus" style="margin-top:10px"></p>
+  <form class="form" id="memForm" style="margin-top:10px" autocomplete="off">
+    <div id="memWmRow"><label for="memWm">Webmaster-Passwort</label>
+    <input id="memWm" type="password" autocomplete="current-password"></div>
+    <label for="mem1">Neues Member-Passwort</label>
+    <input id="mem1" type="password" autocomplete="new-password">
+    <label for="mem2">Member-Passwort wiederholen</label>
+    <input id="mem2" type="password" autocomplete="new-password">
+    <div class="actions" style="margin-top:12px"><button class="btn ghost danger-ghost" type="button" id="memDel" hidden>Member-Zugang entfernen</button><button class="btn" type="submit" id="memGo">Member-Passwort speichern</button></div>
+  </form>
+  <p style="margin-top:8px">Mindestens 12 Zeichen und anders als Webmaster- und Moderator-Passwort. Members geben es einmal pro Sitzung ein; steht es in Clerk beim Member als <em>"memberPassword"</em> (Metadata → Public), entfällt das Eintippen. Wird oben GitHub neu eingerichtet, muss auch das Member-Passwort neu gespeichert werden.</p>
+  <p style="margin-top:8px"><strong>Wichtig:</strong> Die Sperre für vergangene Runs gilt nur im Formular. Wer das Member-Passwort kennt, kann mit technischem Wissen den Zugangscode auslesen und damit alle Dateien der Website ändern. Deshalb nur an vertrauenswürdige Members geben. Soll jemand den Zugang sicher verlieren: Zugangscode bei GitHub löschen und hier alles neu einrichten – ein neues Passwort allein genügt dafür nicht.</p>
+  <p id="memErr" role="alert" style="color:#8a2a1a;margin-top:12px"></p>
   <p style="margin-top:12px">Der Code steht nur verschlüsselt auf der Website. Ohne das Webmaster-Passwort ist er nutzlos. Das Passwort nirgends aufschreiben, wo andere es sehen. Wird es doch bekannt: Zugangscode bei GitHub löschen (Settings → Developer settings → Personal access tokens) und hier neu einrichten.</p>
   <p id="err" role="alert" style="color:#8a2a1a;margin-top:12px"></p>
   <p style="margin-top:14px"><a href="eingabe.html" style="color:var(--ink)">← Zurück zum Formular</a></p>
@@ -114,7 +129,7 @@
     try {
       $('err').textContent = 'Prüfe und speichere …';
       configText = await GITHUB.setup(t, p1);
-      if (modOn) { modOn = false; showMod(); $('modErr').textContent = 'Hinweis: Der Moderator-Zugang muss jetzt neu gespeichert werden.'; }
+      accessForms.forEach(function (f) { f.reset(); });
       $('token').value = $('pw1').value = $('pw2').value = '';
       $('err').textContent = '';
       show('✓ Eingerichtet und für diese Sitzung entsperrt. Auf anderen Computern in etwa 1–2 Minuten verfügbar.');
@@ -125,64 +140,70 @@
     } finally { $('go').disabled = false; }
   });
 
-  // ---------- Moderator-Zugang ----------
-  var modOn = GITHUB.configured('moderator');
-  function showMod() {
-    $('modStatus').textContent = modOn ? '✓ Moderator-Zugang eingerichtet.' : 'Moderator-Zugang noch nicht eingerichtet.';
-    $('modStatus').classList.toggle('ok', modOn);
-    $('modDel').hidden = !modOn;
-    $('wmPwRow').hidden = GITHUB.unlocked();
-  }
-  showMod();
+  // ---------- Moderator- und Member-Zugang ----------
   function isWebmaster() {
     var m = AUTH.member();
     return !!m && m.role === 'webmaster';
   }
-  async function unlockForMod() {
-    if (GITHUB.unlocked()) return;
-    if (!GITHUB.configured()) throw new Error('Bitte zuerst oben GitHub einrichten.');
-    var p = $('wmpw').value;
-    if (!p) throw new Error('Bitte das Webmaster-Passwort eingeben.');
-    await GITHUB.unlock(p, 'webmaster');
+  // o = { role, name, wm, wmRow, p1, p2, go, del, status, err, form: ids, setup, remove: functions }
+  function accessForm(o) {
+    var on = GITHUB.configured(o.role), e1 = $(o.err);
+    function showState() {
+      $(o.status).textContent = on ? '✓ ' + o.name + '-Zugang eingerichtet.' : o.name + '-Zugang noch nicht eingerichtet.';
+      $(o.status).classList.toggle('ok', on);
+      $(o.del).hidden = !on;
+      $(o.wmRow).hidden = GITHUB.unlocked();
+    }
+    async function unlock() {
+      if (GITHUB.unlocked()) return;
+      if (!GITHUB.configured()) throw new Error('Bitte zuerst oben GitHub einrichten.');
+      var p = $(o.wm).value;
+      if (!p) throw new Error('Bitte das Webmaster-Passwort eingeben.');
+      await GITHUB.unlock(p, 'webmaster');
+    }
+    async function run(busyText, action, doneText, nowOn) {
+      $(o.go).disabled = $(o.del).disabled = true;
+      try {
+        e1.textContent = busyText;
+        await unlock();
+        configText = await action();
+        $(o.p1).value = $(o.p2).value = $(o.wm).value = '';
+        on = nowOn;
+        e1.textContent = doneText + ' Bitte github-config.js auch im Website-Ordner speichern.';
+        $('step3').hidden = false;
+      } catch (ex) {
+        e1.textContent = 'Das hat nicht geklappt: ' + msg(ex);
+      } finally { $(o.go).disabled = $(o.del).disabled = false; accessForms.forEach(function (f) { f.show(); }); }
+    }
+    $(o.form).addEventListener('submit', function (e) {
+      e.preventDefault();
+      var p1 = $(o.p1).value;
+      e1.textContent = '';
+      if (!isWebmaster()) { e1.textContent = 'Nur der Webmaster kann den ' + o.name + '-Zugang einrichten.'; return; }
+      if (p1.length < 12) { e1.textContent = 'Das ' + o.name + '-Passwort muss mindestens 12 Zeichen lang sein.'; return; }
+      if (p1 !== $(o.p2).value) { e1.textContent = 'Die beiden ' + o.name + '-Passwörter stimmen nicht überein.'; return; }
+      run('Prüfe und speichere …', function () { return o.setup(p1); },
+        '✓ ' + o.name + '-Passwort gespeichert (in etwa 1–2 Minuten aktiv).', true);
+    });
+    $(o.del).addEventListener('click', function () {
+      e1.textContent = '';
+      if (!isWebmaster()) { e1.textContent = 'Nur der Webmaster kann den ' + o.name + '-Zugang entfernen.'; return; }
+      run('Entferne …', o.remove, '✓ ' + o.name + '-Zugang entfernt.', false);
+    });
+    showState();
+    return {
+      show: showState,
+      reset: function () { // GitHub newly set up: this access has to be saved again
+        if (on) e1.textContent = 'Hinweis: Der ' + o.name + '-Zugang muss jetzt neu gespeichert werden.';
+        on = false; showState();
+      }
+    };
   }
-  $('modForm').addEventListener('submit', async function (e) {
-    e.preventDefault();
-    var m1 = $('mp1').value, m2 = $('mp2').value, e1 = $('modErr');
-    e1.textContent = '';
-    if (!isWebmaster()) { e1.textContent = 'Nur der Webmaster kann den Moderator-Zugang einrichten.'; return; }
-    if (m1.length < 12) { e1.textContent = 'Das Moderator-Passwort muss mindestens 12 Zeichen lang sein.'; return; }
-    if (m1 !== m2) { e1.textContent = 'Die beiden Moderator-Passwörter stimmen nicht überein.'; return; }
-    if (m1 === $('wmpw').value) { e1.textContent = 'Das Moderator-Passwort darf nicht das Webmaster-Passwort sein.'; return; }
-    $('modGo').disabled = true;
-    try {
-      e1.textContent = 'Prüfe und speichere …';
-      await unlockForMod();
-      configText = await GITHUB.setupModerator(m1);
-      $('mp1').value = $('mp2').value = $('wmpw').value = '';
-      modOn = true; showMod();
-      e1.textContent = '✓ Moderator-Passwort gespeichert (in etwa 1–2 Minuten aktiv). Bitte github-config.js auch im Website-Ordner speichern.';
-      $('step3').hidden = false;
-    } catch (ex) {
-      e1.textContent = 'Das hat nicht geklappt: ' + msg(ex);
-    } finally { $('modGo').disabled = false; showMod(); }
-  });
-  $('modDel').addEventListener('click', async function () {
-    var e1 = $('modErr');
-    e1.textContent = '';
-    if (!isWebmaster()) { e1.textContent = 'Nur der Webmaster kann den Moderator-Zugang entfernen.'; return; }
-    $('modDel').disabled = true;
-    try {
-      e1.textContent = 'Entferne …';
-      await unlockForMod();
-      configText = await GITHUB.removeModerator();
-      $('wmpw').value = '';
-      modOn = false; showMod();
-      e1.textContent = '✓ Moderator-Zugang entfernt. Bitte github-config.js auch im Website-Ordner speichern.';
-      $('step3').hidden = false;
-    } catch (ex) {
-      e1.textContent = 'Das hat nicht geklappt: ' + msg(ex);
-    } finally { $('modDel').disabled = false; showMod(); }
-  });
+  var accessForms = [];
+  accessForms.push(accessForm({ role: 'moderator', name: 'Moderator', form: 'modForm', wm: 'wmpw', wmRow: 'wmPwRow', p1: 'mp1', p2: 'mp2',
+    go: 'modGo', del: 'modDel', status: 'modStatus', err: 'modErr', setup: GITHUB.setupModerator, remove: GITHUB.removeModerator }));
+  accessForms.push(accessForm({ role: 'member', name: 'Member', form: 'memForm', wm: 'memWm', wmRow: 'memWmRow', p1: 'mem1', p2: 'mem2',
+    go: 'memGo', del: 'memDel', status: 'memStatus', err: 'memErr', setup: GITHUB.setupMember, remove: GITHUB.removeMember }));
 
   $('saveLocal').addEventListener('click', async function () {
     try {
