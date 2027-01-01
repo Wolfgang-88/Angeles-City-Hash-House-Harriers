@@ -1,13 +1,6 @@
 // upcoming_hares.js – list of upcoming hares for angeles.html
 var upcomingHares = [
   {
-    "date": "27/12/2026",
-    "hares": [
-      "Facilitator",
-      "Brain Dead"
-    ]
-  },
-  {
     "date": "03/01/2027",
     "hares": [
       "Soggy Butt",
@@ -39,13 +32,14 @@ var upcomingHares = [
   {
     "date": "31/01/2027",
     "hares": [
-      "No Hares Registered for this week, so we need are in need of Volunteers."
+      "Facilitator",
+      "Agent Orange"
     ]
   },
   {
     "date": "07/02/2027",
     "hares": [
-      "No Hares Registered for this week, so we need are in need of Volunteers. This is the AGPU/2500 Special Run."
+      "Nancy Boy"
     ]
   },
   {
