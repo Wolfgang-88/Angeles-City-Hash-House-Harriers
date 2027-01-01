@@ -243,14 +243,6 @@ var RUNS = [
     "image": "Bilder/Runs/Angeles-2499-20261230-212146.jpg"
   },
   {
-    "hash": "Angeles Hash",
-    "number": "3000",
-    "date": "01/05/2027",
-    "location": "testing",
-    "remarks": "Test",
-    "hare": "me"
-  },
-  {
     "hash": "Beach Hash",
     "number": "461",
     "date": "24/05/2025",
