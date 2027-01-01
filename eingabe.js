@@ -2,9 +2,8 @@
 // - Members: add, change and delete upcoming runs (today or later) directly in run.js on GitHub, like a
 //   moderator (member password, set up by the webmaster on github-setup.html; "memberPassword" in Clerk
 //   unlocks automatically). With MEMBER_CAN_EDIT = false only new runs are saved directly. Without member access on GitHub everything is sent to the db as before.
-// - Webmaster ("role": "webmaster" in Clerk): saves directly to run.js and can
-//   import the entries sent by members ("Einträge übernehmen")
-// - Moderator ("role": "moderator" in Clerk): like the webmaster, saves and imports
+// - Webmaster ("role": "webmaster" in Clerk): saves directly to run.js
+// - Moderator ("role": "moderator" in Clerk): like the webmaster, saves
 //   directly into run.js on GitHub (moderator password, set up by the webmaster
 //   on github-setup.html; if "moderatorPassword" (webmaster: "webmasterPassword") is set in Clerk it unlocks
 //   automatically) – but without "Set up GitHub" / "Set up db"
@@ -23,7 +22,7 @@
 
   var isWebmaster = MEMBER.role === 'webmaster';
   var isModerator = MEMBER.role === 'moderator';
-  var canPublish = isWebmaster || isModerator;   // saves everything directly, imports, hare list, events
+  var canPublish = isWebmaster || isModerator;   // saves everything directly, hare list, events
   // false: members save only NEW runs directly; changes and deletions go to the webmaster for approval.
   // true:  members may also change and delete upcoming runs directly.
   var MEMBER_CAN_EDIT = true;
@@ -790,254 +789,6 @@
     resetForm();
   }
 
-  // ---------- Webmaster: import entries from the db folder ----------
-  var INBOX_HINT = 'D:\\Dropbox\\Apps\\ACH3_upload';
-
-  async function inboxHandle(ask) {
-    var h = await getHandle('inboxDir');
-    if (h && await permitted(h, ask)) return h;
-    if (!ask) return null;
-    var go = await popup('Select db folder',
-      'Please select the folder where the members\' entries arrive (only once):\n' + INBOX_HINT,
-      [{ label: 'Select folder', value: true }, { label: 'Cancel', value: false, cls: 'ghost' }]);
-    if (!go) return null;
-    try { h = await window.showDirectoryPicker({ id: 'achhh-inbox', mode: 'readwrite' }); }
-    catch (e) { return null; }
-    await setHandle(h, 'inboxDir');
-    return h;
-  }
-
-  async function readInbox(dir) {
-    var list = [], bad = [];
-    for await (var pair of dir.entries()) {
-      var name = pair[0], h = pair[1];
-      if (h.kind !== 'file' || !/\.json$/i.test(name)) continue;
-      try {
-        var e = JSON.parse(await (await h.getFile()).text());
-        if (!e || !e.run || !e.run.hash || !e.run.number || (e.type !== 'save' && e.type !== 'delete')) throw 0;
-        list.push({ name: name, handle: h, entry: e });
-      } catch (x) { bad.push(name); }
-    }
-    list.sort(function (a, b) { return (a.entry.sentAt || a.name) < (b.entry.sentAt || b.name) ? -1 : 1; });
-    return { list: list, bad: bad };
-  }
-
-  async function moveToDone(dir, item) {
-    var done = await dir.getDirectoryHandle('erledigt', { create: true });
-    var target = await done.getFileHandle(item.name, { create: true });
-    await writeFile(target, await (await item.handle.getFile()).text());
-    await dir.removeEntry(item.name);
-  }
-
-  // Reads the members' entries: online from db (works on every computer).
-  // Only if that is not possible yet (db permissions not switched on), the webmaster
-  // can still use the local db folder as before.
-  // -> { online: bool, dir, list, bad, label } or null (cancelled)
-  async function loadInbox() {
-    try {
-      var r = await db.inbox();
-      return { online: true, dir: null, list: r.list, bad: r.bad, label: 'db (Apps → ACH3_upload)' };
-    } catch (e) {
-      if (!(isWebmaster && canWrite && e.scope)) throw e;
-      var local = await popup('db cannot be read online', e.message + '\nUse the db folder on this computer instead?',
-        [{ label: 'Use local folder', value: true }, { label: 'Cancel', value: false, cls: 'ghost' }]);
-      if (!local) return null;
-      var dir = await inboxHandle(true);
-      if (!dir) return null;
-      var l = await readInbox(dir);
-      return { online: false, dir: dir, list: l.list, bad: l.bad, label: 'folder "' + dir.name + '"' };
-    }
-  }
-
-  async function importEntries() {
-    if (isModerator && !useGitHub()) {
-      await popup('Moderator access missing', 'Moderator access to GitHub has not been set up yet. Please ask the webmaster to set it up on "Set up GitHub".', OK);
-      return;
-    }
-    if (!useGitHub() && !canWrite) {
-      await popup('Not possible', 'Without GitHub access, run.js must be saved on this computer – this only works in Chrome or Edge.', OK);
-      return;
-    }
-    var inbox = await loadInbox();
-    if (!inbox) return;
-    if (!inbox.list.length) {
-      await popup('No new entries', 'There are no new entries in ' + inbox.label + '.' +
-        (inbox.bad.length ? '\nUnreadable: ' + inbox.bad.join(', ') : ''), OK);
-      return showPending();
-    }
-    var gh = useGitHub(), handle = null, file = null, runs;
-    if (gh) {
-      if (!(await ensureUnlocked())) return;
-      file = await GITHUB.read(GH_FILE);
-      runs = parseRuns(file.text);
-    } else {
-      handle = await runFileHandle();
-      if (!handle) return;
-      runs = parseRuns(await (await handle.getFile()).text());
-    }
-    if (!runs) { await popup('Error', 'run.js could not be read.', OK); return; }
-
-    var items = inbox.list.map(function (it) { return checkEntry(it, runs, inbox.list); });
-    var picked = await chooseEntries(items, inbox, gh);
-    if (!picked) return; // Cancel: nothing is changed
-    var take = items.filter(function (x, i) { return picked[i]; });
-    var skipped = items.filter(function (x, i) { return !picked[i]; });
-
-    function applyPicked(list) {
-      return take.map(function (x) {
-        var run = Object.assign({}, x.run), idx = findRun(list, run), what;
-        if (x.type === 'delete') {
-          if (idx >= 0) { list.splice(idx, 1); what = 'deleted'; } else what = 'delete – did not exist';
-        } else if (idx >= 0) { if (list[idx].image) run.image = list[idx].image; list[idx] = run; what = 'changed'; }
-        else { list.push(run); what = 'new'; }
-        return '• ' + run.hash + ' #' + run.number + ' (' + (run.date || 'no date') + ') – ' + what + (x.member ? ', from ' + x.member : '');
-      });
-    }
-    if (take.length) {
-      var lines = applyPicked(runs);
-      if (gh) await commitToGitHub(file, applyPicked, take.length + ' member entr(y/ies) imported\n\n' + lines.join('\n'));
-      else await writeRuns(handle, runs);
-    }
-    var discard = skipped.length ? await popup('Not imported',
-      skipped.length + ' entr(y/ies) not imported:\n' + skipped.map(function (x) { return '• ' + x.run.hash + ' #' + x.run.number; }).join('\n') +
-      '\nKeep them for the next import, or discard them (they are moved to the subfolder "erledigt")?',
-      [{ label: 'Keep', value: false }, { label: 'Discard', value: true, cls: 'danger' }]) : false;
-
-    var notMoved = [], away = discard ? take.concat(skipped) : take;
-    for (var i = 0; i < away.length; i++) {
-      try {
-        if (inbox.online) await db.done(away[i].item);
-        else await moveToDone(inbox.dir, away[i].item);
-      } catch (x) { notMoved.push(away[i].item.name); }
-    }
-    if (take.length || notMoved.length) {
-      await popup(take.length ? 'Imported' : 'Please check', (take.length ? take.length + ' entr(y/ies) imported and moved to the subfolder "erledigt" (done).\n' +
-        (gh ? 'run.js has been saved on GitHub – visible on the website in about 1–2 minutes.'
-            : 'To show them on the website: upload run.js to GitHub.') : '') +
-        (notMoved.length ? '\nCould not be moved (please delete by hand): ' + notMoved.join(', ') : ''), OK);
-    }
-    location.reload();
-  }
-
-  // One waiting entry, prepared for the import dialog. Only the known fields are taken over, as plain
-  // text: the db access is public, so an entry can contain anything (and any sender name).
-  var ENTRY_FIELDS = [['date', 'Date'], ['location', 'Location'], ['remarks', 'Remarks'], ['hare', 'Hare']];
-  function plain(v) { return typeof v === 'string' || typeof v === 'number' ? String(v).trim() : ''; }
-  function checkEntry(item, runs, all) {
-    var src = item.entry.run, run = { hash: plain(src.hash), number: plain(src.number) };
-    ENTRY_FIELDS.forEach(function (f) { run[f[0]] = plain(src[f[0]]); });
-    var idx = findRun(runs, run), old = idx >= 0 ? runs[idx] : null, del = item.entry.type === 'delete';
-    var warn = [];
-    if (del && old) warn.push('This run will be deleted from the website.');
-    if (del && !old) warn.push('This run does not exist (any more).');
-    if (old && isPastRun(old)) warn.push('This is a past run. Members normally cannot change it.');
-    if (!run.number || ![].some.call($('hash').options, function (o) { return o.value === run.hash; })) warn.push('Unknown hash or no hash number.');
-    if (!del) { var de = dateError(run.date); if (de) warn.push('Date: ' + de); }
-    var twin = all.some(function (o) {
-      return o !== item && plain(o.entry.run.hash) === run.hash && plain(o.entry.run.number) === run.number;
-    });
-    return {
-      item: item, type: item.entry.type, run: run, old: old, member: plain(item.entry.member), sentAt: plain(item.entry.sentAt),
-      warn: warn, ticked: !warn.length, // unusual entries have to be ticked by hand
-      hint: twin ? 'There are several entries for this run. If you import more than one, the last one counts.' : ''
-    };
-  }
-
-  // Shows every entry with its full text. -> array of true/false per entry, or null (cancelled)
-  function chooseEntries(items, inbox, gh) {
-    return new Promise(function (resolve) {
-      function el(tag, cls, text) {
-        var x = document.createElement(tag);
-        if (cls) x.className = cls;
-        if (text != null) x.textContent = text;
-        return x;
-      }
-      var d = el('dialog', 'modal import'), box = el('div', 'panel'), listEl = el('div', 'import-list');
-      d.appendChild(el('h2', '', 'Import entries'));
-      box.appendChild(el('p', '', items.length + (items.length === 1 ? ' entry' : ' entries') +
-        ' found. Only ticked entries are ' + (gh ? 'published on GitHub.' : 'written into run.js.')));
-      var boxes = items.map(function (x) {
-        var card = el('div', 'import-item'), head = el('label', 'import-head'), cb = el('input');
-        cb.type = 'checkbox'; cb.checked = x.ticked;
-        cb.addEventListener('change', update);
-        var kind = x.type === 'delete' ? 'delete' : x.old ? 'change' : 'new';
-        head.appendChild(cb);
-        head.appendChild(el('strong', '', x.run.hash + ' #' + x.run.number));
-        head.appendChild(el('span', 'import-kind import-kind--' + kind, kind));
-        card.appendChild(head);
-        var t = new Date(x.sentAt);
-        card.appendChild(el('p', 'import-from', 'From: ' + (x.member || 'unknown') +
-          (x.sentAt && !isNaN(t) ? ', ' + t.toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : '')));
-        x.warn.forEach(function (w) { card.appendChild(el('p', 'import-warn', '⚠ ' + w)); });
-        if (x.hint) card.appendChild(el('p', 'import-warn', x.hint));
-        var dl = el('dl');
-        ENTRY_FIELDS.forEach(function (f) {
-          var now = x.old ? plain(x.old[f[0]]) : '', next = x.type === 'delete' ? now || x.run[f[0]] : x.run[f[0]];
-          dl.appendChild(el('dt', '', f[1]));
-          var dd = el('dd');
-          if (kind === 'change' && now !== next) {
-            dd.appendChild(el('span', 'import-old', 'Before: ' + (now || '(empty)')));
-            dd.appendChild(el('span', 'import-new', 'After: ' + (next || '(empty)')));
-          } else dd.textContent = next || '–';
-          dl.appendChild(dd);
-        });
-        card.appendChild(dl);
-        listEl.appendChild(card);
-        return cb;
-      });
-      box.appendChild(listEl);
-      if (inbox.bad.length) box.appendChild(el('p', 'import-warn', 'Unreadable (left in place): ' + inbox.bad.join(', ')));
-      var bar = el('div', 'buttons'), go = el('button', 'btn'), all = el('button', 'btn ghost'), no = el('button', 'btn ghost', 'Cancel');
-      go.type = all.type = no.type = 'button';
-      function picked() { return boxes.map(function (b) { return b.checked; }); }
-      function update() {
-        var n = picked().filter(Boolean).length;
-        go.textContent = n ? 'Import ' + n + ' of ' + items.length : 'Import none';
-        all.textContent = n ? 'Untick all' : 'Tick all';
-      }
-      function close(v) { d.close(); d.remove(); resolve(v); }
-      all.addEventListener('click', function () {
-        var on = !picked().some(Boolean);
-        boxes.forEach(function (b) { b.checked = on; });
-        update();
-      });
-      go.addEventListener('click', function () { close(picked()); });
-      no.addEventListener('click', function () { close(null); });
-      [go, all, no].forEach(function (b) { bar.appendChild(b); });
-      box.appendChild(bar);
-      d.appendChild(box);
-      d.addEventListener('cancel', function (e) { e.preventDefault(); });
-      update();
-      document.body.appendChild(d);
-      d.showModal();
-      listEl.scrollTop = 0;
-    });
-  }
-
-  async function showPending() {
-    var el = $('pending');
-    try {
-      var c = await db.count();
-      el.textContent = c ? c + ' new entr(y/ies) waiting to be imported.' : 'No new entries.';
-      return;
-    } catch (e) {
-      if (!isWebmaster) {
-        el.textContent = e.scope
-          ? 'The entries cannot be read online yet – the webmaster has to switch on the db permissions first.'
-          : 'Entries could not be checked: ' + msgOf(e);
-        return;
-      }
-      if (!e.scope) { el.textContent = 'Entries could not be checked: ' + msgOf(e); return; }
-    }
-    // Webmaster, online reading not switched on yet: local db folder as before
-    var dir = await inboxHandle(false);
-    if (!dir) { el.textContent = 'db cannot be read online yet (switch on the permissions, see "Set up db"). Click "Import entries" to check the local folder.'; return; }
-    try {
-      var n = (await readInbox(dir)).list.length;
-      el.textContent = n ? n + ' new entr(y/ies) waiting to be imported.' : 'No new entries.';
-    } catch (e) { el.textContent = ''; }
-  }
-
   // ---------- Hare list (upcoming_hares.js) – Webmaster / Moderator ----------
   // Read from GitHub, edited here, saved back to GitHub with the same access as run.js
   var HL_FILE = 'upcoming_hares.js';
@@ -1700,21 +1451,12 @@
     if (useGitHub()) $('evPicBox').hidden = false; // pictures need the GitHub access
     evLoad();
     if (isWebmaster) { $('hasherUpload').hidden = false; huCurrent(); } // hasher list: webmaster only
-    $('webmaster').hidden = false;
-    $('wmTitle').textContent = roleName;
-    if (isModerator) document.querySelectorAll('#webmaster .wm-only').forEach(function (el) { el.hidden = true; });
-    var ghEl = $('ghStatus');
-    if (ghEl) {
-      ghEl.textContent = useGitHub()
+    if (isWebmaster) { // setup links and GitHub status: webmaster only
+      $('webmaster').hidden = false;
+      $('ghStatus').textContent = useGitHub()
         ? '✓ GitHub is set up – Save publishes run.js, the hare list, the events and the hasher list directly (' +
           (autoPw ? 'unlocked automatically' : roleName + ' password once per session') + ').'
-        : isModerator
-          ? 'Moderator access to GitHub has not been set up yet – please contact the webmaster.'
-          : 'GitHub is not set up – run.js has to be uploaded by hand.';
+        : 'GitHub is not set up – run.js has to be uploaded by hand.';
     }
-    $('importBtn').addEventListener('click', function () {
-      importEntries().catch(function (e) { popup('Error', msgOf(e), OK); });
-    });
-    showPending();
   }
 })();
