@@ -10,6 +10,8 @@
 <meta name="theme-color" content="#16211f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wolf Trail">
 <link rel="stylesheet" href="maplibre-gl.css">
 <link rel="stylesheet" href="app.css">
 <link rel="icon" href="icon.png">
@@ -28,6 +30,7 @@
     <button id="l-paths" class="chip">Show paths</button><button id="l-3d" class="chip">3D</button><button id="l-marks" class="chip" title="Show or hide the markers (M)">Markers</button>
   </div>
   <div id="side">
+    <button id="full" class="round" aria-label="Full screen" hidden><svg viewBox="0 0 24 24"><path/></svg></button>
     <div class="zoom"><button id="zoom-in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zoom-out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
     <button id="north" class="round" aria-label="North up"><svg viewBox="0 0 24 24"><path d="M12 3 16.500 20 12 16.500 7.500 20Z"/></svg></button>
     <button id="locate" class="round" aria-label="Show my location"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>

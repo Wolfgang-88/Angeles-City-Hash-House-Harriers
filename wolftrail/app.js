@@ -531,6 +531,17 @@ const events = {
 };
 $('locate').onclick = () => { if (state.fix) return map.flyTo({ center: ll(state.fix), zoom: Math.max(15, map.getZoom()), duration: 900 }); events.want = true; toast('Finding your location …', 20000); native('locate'); };
 
+// ---- full screen on phones and tablets ----
+// Browsers allow it only after a tap, so the first one starts it. Opened from the home screen, the manifest does it. iPhones know only the latter.
+if (document.fullscreenEnabled && matchMedia('(pointer:coarse)').matches && !matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches) {
+  const b = $('full'), enter = () => document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
+  const look = () => { const on = !!document.fullscreenElement; b.querySelector('path').setAttribute('d', on ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'); b.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen'); map.resize(); };
+  b.hidden = false; b.onclick = () => document.fullscreenElement ? document.exitFullscreen() : enter();
+  document.addEventListener('fullscreenchange', look); look();
+  const first = e => { if (e.target.closest('a,input')) return; removeEventListener('click', first, true); if (!e.target.closest('#full')) enter(); }; // only once: whoever leaves it is left alone
+  addEventListener('click', first, true);
+}
+
 const typing = e => e.target.matches && e.target.matches('input');
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
