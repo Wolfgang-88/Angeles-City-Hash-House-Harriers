@@ -6,13 +6,15 @@
   var info = document.getElementById('hasher-info');
   var buttons = document.querySelectorAll('.sort-bar .sort-btn');
   var hashers = [];
+  var perRun = [];    // all hashers of every run (global "var hashersPerRun"), listed when sorted by "Last Run"
   var state = { key: 'runs', dir: -1 };
   var found = null;   // name of the row found by the search (stays highlighted after re-sorting)
   var lastQ = '', lastIdx = -1;
   var DEFAULT_DIR = { name: 1, lastRun: -1, runs: -1 }; // A–Z, newest first, most runs first
 
+  var collator = new Intl.Collator('en', { sensitivity: 'base' });   // much faster than localeCompare for long lists
   function cmpName(a, b) {
-    return (a.name || '').localeCompare(b.name || '', 'en', { sensitivity: 'base' });
+    return collator.compare(a.name || '', b.name || '');
   }
   function cmpNum(k, dir) {
     return function (a, b) {
@@ -27,8 +29,9 @@
   var page = 0;
   var sorted = [];   // current sort order of all hashers (all pages)
 
+  function byRun() { return state.key === 'lastRun' && perRun.length > 0; }
   function sortList() {
-    sorted = hashers.slice();
+    sorted = (byRun() ? perRun : hashers).slice();
     sorted.sort(state.key === 'name'
       ? function (a, b) { return cmpName(a, b) * state.dir; }
       : cmpNum(state.key, state.dir));
@@ -118,7 +121,7 @@
     btn('Next ›', page + 1, { cls: 'pager-step' });
     var pi = document.createElement('p');
     pi.className = 'pager-info';
-    pi.textContent = 'Hashers ' + (page * PER_PAGE + 1) + '–' + Math.min(sorted.length, (page + 1) * PER_PAGE) + ' of ' + sorted.length;
+    pi.textContent = (byRun() ? 'Entries ' : 'Hashers ') + (page * PER_PAGE + 1) + '–' + Math.min(sorted.length, (page + 1) * PER_PAGE) + ' of ' + sorted.length;
     pagerBox.appendChild(nav);
     pagerBox.appendChild(pi);
     var navTop = nav.cloneNode(false);
@@ -150,6 +153,19 @@
   var form = document.getElementById('hasher-search');
   var q = document.getElementById('hasher-q');
   function norm(t) { return (t || '').toLocaleLowerCase('en').trim(); }
+  // A run number in the search field: sort by "Last Run" and jump to this run
+  function showRun(no) {
+    var n = perRun.filter(function (h) { return h.lastRun === no; }).length;
+    if (!n) return false;
+    found = null; lastQ = '';
+    if (state.key !== 'lastRun') { state.key = 'lastRun'; state.dir = DEFAULT_DIR.lastRun; sortList(); }
+    var idx = sorted.findIndex(function (h) { return h.lastRun === no; });
+    page = Math.floor(idx / PER_PAGE);
+    render();
+    tbody.rows[idx - page * PER_PAGE].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    info.textContent = 'Run ' + no + ': ' + n + (n === 1 ? ' hasher' : ' hashers');
+    return true;
+  }
   function search() {
     var t = norm(q.value);
     if (!t) return;
@@ -160,6 +176,7 @@
      function (n) { return n.indexOf(t) > 0; }].forEach(function (test) {
       names.forEach(function (n, i) { if (test(n)) hits.push(i); });
     });
+    if (!hits.length && /^#?\d+$/.test(t) && showRun(+t.replace('#', ''))) return;
     if (!hits.length) {
       found = null; lastQ = '';
       render();
@@ -186,8 +203,11 @@
     q.addEventListener('input', function () { if (!q.value) { found = null; lastQ = ''; render(); info.textContent = hashers.length + ' hashers'; } });
   }
 
-  function show(data) {
+  function show(data, runData) {
     hashers = Array.isArray(data) ? data : [];
+    // hashers without a recorded run stay at the end of the list, as before
+    perRun = Array.isArray(runData) && runData.length
+      ? runData.concat(hashers.filter(function (h) { return typeof h.lastRun !== 'number'; })) : [];
     info.textContent = hashers.length + ' hashers';
     var dl = document.getElementById('hasher-names');
     if (dl) dl.replaceChildren.apply(dl, hashers.map(function (h) { var o = document.createElement('option'); o.value = h.name || ''; return o; }));
@@ -199,13 +219,14 @@
     info.textContent = 'The hasher list could not be loaded.';
   }
 
-  // ACH3_Webpage.js (created by ACH3 Data) defines the global list:  var hashers = [ ... ];
+  // ACH3_Webpage.js (created by ACH3 Data) defines the global lists:  var hashers = [ ... ];  (every hasher once)
+  // and  var hashersPerRun = [ ... ];  (all hashers of every run, same format; missing in older files)
   // It is loaded as a <script>, so it also works offline (file://), where fetch() is blocked.
   // Online a timestamp is added so the browser always gets the latest version.
   var s = document.createElement('script');
   s.src = 'ACH3_Webpage.js' + (/^https?:$/.test(location.protocol) ? '?t=' + Date.now() : '');
   s.onload = function () {
-    if (Array.isArray(window.hashers)) show(window.hashers);
+    if (Array.isArray(window.hashers)) show(window.hashers, window.hashersPerRun);
     else failed();
   };
   s.onerror = failed;
