@@ -1,0 +1,1 @@
+{ "name": "Wolf Trail", "short_name": "Wolf Trail", "description": "Plan running paths, on and off mapped ways.", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#16211f", "theme_color": "#16211f", "icons": [{ "src": "icon.png", "sizes": "256x256", "type": "image/png" }] }

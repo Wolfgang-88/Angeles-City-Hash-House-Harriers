@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; worker-src blob: 'self'; connect-src 'self' https:">
+<title>Wolf Trail</title>
+<meta name="description" content="Plan running paths, on and off mapped ways. With elevation profile, GPX and KML.">
+<meta name="theme-color" content="#16211f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="icon.png">
+</head>
+<body>
+<aside id="panel">
+  <div id="find"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="q" type="search" placeholder="Search or paste a Google link" autocomplete="off" spellcheck="false"></div>
+  <nav id="tabs"><button data-tab="plan">Plan</button><button data-tab="paths">My paths</button><button data-tab="data">Data</button></nav>
+  <div id="body"></div>
+</aside>
+<main id="stage">
+  <div id="map"></div>
+  <div id="layers">
+    <div class="seg" role="group" aria-label="Map type"><button data-base="map">Map</button><button data-base="sat">Satellite</button><button data-base="topo">Terrain</button></div>
+    <button id="l-paths" class="chip">Show paths</button><button id="l-3d" class="chip">3D</button><button id="l-marks" class="chip" title="Show or hide the markers (M)">Markers</button>
+  </div>
+  <div id="side">
+    <div class="zoom"><button id="zoom-in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zoom-out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
+    <button id="north" class="round" aria-label="North up"><svg viewBox="0 0 24 24"><path d="M12 3 16.500 20 12 16.500 7.500 20Z"/></svg></button>
+    <button id="locate" class="round" aria-label="Show my location"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+  </div>
+  <section id="profile" hidden><svg id="chart" preserveAspectRatio="none"></svg><div id="p-max"></div><div id="p-min"></div><div id="p-tip" hidden></div></section>
+  <div id="toast" role="status" hidden></div>
+</main>
+<script src="config.js"></script>
+<script src="bridge.js"></script>
+<script src="maplibre-gl.js"></script>
+<script src="geo.js"></script>
+<script src="terrain.js"></script>
+<script src="importer.js"></script>
+<script src="mapstyle.js"></script>
+<script src="layers.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
